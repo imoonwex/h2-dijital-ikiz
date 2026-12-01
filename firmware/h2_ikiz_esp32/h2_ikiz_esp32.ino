@@ -168,10 +168,24 @@ void onMqtt(char* topic, byte* payload, unsigned int len) {
 
 // ---------------- bağlantı (bloklamadan yeniden dener) ----------------
 void ensureWifi() {
-  if (WiFi.status() == WL_CONNECTED) return;
-  if (millis() - tWifiTry < 10000 && tWifiTry) return;
+  static bool wasUp = false;
+  wl_status_t st = WiFi.status();
+  if (st == WL_CONNECTED) {
+    if (!wasUp) { wasUp = true; Serial.printf("[wifi] baglandi: %s, IP %s, sinyal %d dBm\n", WIFI_SSID, WiFi.localIP().toString().c_str(), WiFi.RSSI()); }
+    return;
+  }
+  wasUp = false;
+  if (millis() - tWifiTry < 15000 && tWifiTry) return;
+  if (tWifiTry) {   // önceki denemenin neden başarısız olduğunu söyle
+    const char* why = st == WL_NO_SSID_AVAIL ? "ag bulunamadi: ad yanlis, ag 5 GHz ya da menzil disinda"
+                    : st == WL_CONNECT_FAILED ? "baglanti reddedildi: sifre yanlis olabilir"
+                    : st == WL_CONNECTION_LOST ? "baglanti koptu"
+                    : st == WL_DISCONNECTED ? "cevap yok: sifre yanlis ya da ag kurumsal giris istiyor (eduroam vb.)"
+                    : "bilinmeyen durum";
+    Serial.printf("[wifi] '%s' agina baglanamadi (durum %d): %s\n", WIFI_SSID, (int)st, why);
+  }
   tWifiTry = millis();
-  Serial.println("[wifi] baglaniliyor...");
+  Serial.printf("[wifi] '%s' agina baglaniliyor...\n", WIFI_SSID);
   WiFi.disconnect(); WiFi.begin(WIFI_SSID, WIFI_PASS);
 }
 
