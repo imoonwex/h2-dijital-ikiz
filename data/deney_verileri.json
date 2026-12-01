@@ -100,6 +100,40 @@
     [2, 276]
   ],
   "yakit_hucresi_olcum": {
+    "tarih": "01.12.2026",
+    "aciklama": "Yakıt hücresi U–I ölçümü, Hücre 1 (tek). Gerilim hücre uçlarından voltmetreyle, akım ampermetreyle (seri) ölçüldü; yük 100 → 0,3 Ω. Elektrolizör çalışırken (sürekli H2 beslemesi) ölçüldü. Ampermetrenin mA soketi ve kablolar devreye ≈ 2,1 Ω ek direnç kattığı için akım 0,28 A'de kaldı. Aynı gün önce gaz yolu tıkalıydı (depo kapağı fırladı, hücre ≈ 0 V); hortumlar boşaltılıp purge yapıldıktan sonra bu seri alındı.",
+    "sutunlar": ["R_ohm", "U_V", "I_A_olculen", "P_W"],
+    "olcumler": [
+      ["open", 0.833, 0, 0],
+      [100, 0.806, 0.00768, 0.00619],
+      [50, 0.792, 0.0155, 0.01228],
+      [20, 0.774, 0.03504, 0.02712],
+      [10, 0.758, 0.0625, 0.04738],
+      [5, 0.737, 0.1092, 0.08048],
+      [3, 0.724, 0.1356, 0.09817],
+      [2, 0.717, 0.1692, 0.12132],
+      [1, 0.698, 0.2272, 0.15859],
+      [0.5, 0.682, 0.2695, 0.1838],
+      [0.3, 0.67, 0.2792, 0.18706]
+    ],
+    "model": {
+      "formul": "U = min(OCV, E0 - A*ln(I/I0) - R_ic*I)",
+      "E0_V": 0.838,
+      "A_V": 0.01506,
+      "I0_A": 0.001,
+      "R_ic_ohm": 0.2755,
+      "OCV_V": 0.833,
+      "RMSE_mV": 2.9,
+      "gecerli_aralik_mA": [7.7, 279]
+    },
+    "faraday_verimi": {
+      "durum": "ölçülemedi (depodan dead-end besleme çalışmadı)",
+      "varsayim": 1,
+      "literatur": [0.95, 1],
+      "planlanan_yontem": "fark yöntemi: elektrolizör açıkken depo dolma hızı (1) hücre yüksüz, (2) hücre 2 Ω yükte; fark = hücrenin tüketimi"
+    }
+  },
+  "yakit_hucresi_olcum_26_11": {
     "tarih": "26.11.2026",
     "aciklama": "Yakıt hücresi (374 Fuel cell, PEM) U–I ölçümü. Yalnızca Hücre 1 yüklendi; yük 377 yük modülündeki direnç (100 → 0,5 Ω). Gerilim hücre uçlarından ölçüldü, akım I = U/R ile hesaplandı. Her kademede 30–60 s beklendi; elektrolizör çalışıyordu (sürekli H2 beslemesi). 1 ve 0,5 Ω noktalarında kablo/temas direnci (≈0,05–0,1 Ω) etkili olabilir.",
     "sutunlar": ["R_ohm", "U_V", "I_A", "P_W", "not"],
@@ -130,7 +164,8 @@
       "varsayim": 1,
       "literatur": [0.95, 1],
       "planlanan_yontem": "fark yöntemi: elektrolizör açıkken depo dolma hızı (1) hücre yüksüz, (2) hücre 2 Ω yükte; fark = hücrenin tüketimi"
-    }
+    },
+    "durum": "önceki seri: akım ölçülmedi (I = U/R); aynı akımda 01.12.2026 serisinden 30–70 mV düşük. Model artık 01.12.2026 serisine dayanıyor."
   },
   "uretici": {
     "kaynak": "Heliocentris Dr FuelCell Professional veri sayfası (Professional_EN_1101)",
