@@ -1,6 +1,6 @@
 # ESP32 ölçüm düğümü → dijital ikiz (MQTT)
 
-ESP32, PV hattındaki ve yakıt hücresi hattındaki INA219'lardan gerilim, akım ve gücü, iki DS18B20'den sıcaklığı okur. OLED'de gösterir, fanı sürer ve her 5 saniyede bir ölçümleri **MQTT** ile buluta gönderir. Dijital ikiz (üst menüde **📡 Canlı**) aynı yere bağlanır, ölçümleri canlı gösterir ve fana komut gönderir.
+ESP32, INA219'lardan gerilim, akım ve gücü (10 okumanın ortalaması), iki DS18B20'den sıcaklığı okur. **Şu an tek INA219 yakıt hücresinde (0x40)**; PV hattı ikizde simülasyonda kalır. OLED'de gösterir, fanı sürer ve her 5 saniyede bir ölçümleri **MQTT** ile buluta gönderir. Dijital ikiz (üst menüde **📡 Canlı**) aynı yere bağlanır, ölçümleri canlı gösterir ve fana komut gönderir.
 
 ```
 ESP32 ──MQTT (TLS 8883)──▶ Adafruit IO ◀──MQTT (WebSocket 443)── Dijital ikiz (tarayıcı)
@@ -10,6 +10,26 @@ ESP32 ──MQTT (TLS 8883)──▶ Adafruit IO ◀──MQTT (WebSocket 443)�
 ```
 
 > 🔒 **Şifreler hiçbir zaman koda yazılmaz.** ESP32'nin şifreleri `secrets.h` dosyasındadır ve bu dosya `.gitignore`'da olduğu için GitHub'a gitmez. İkizde kullanıcı adı ve anahtar yalnızca bağlanan kişinin tarayıcısında girilir.
+
+## 0. INA219 bağlantısı ve adres ayarı
+
+```
+Yakıt hücresi +  → INA219 Vin+
+INA219 Vin−      → yük + (direnç / motor)
+yük −            → yakıt hücresi −
+yakıt hücresi −  → ESP32 GND   (bu olmazsa gerilim yanlış okunur)
+```
+
+Programın başındaki ayarlar:
+
+```cpp
+#define INA_FC_ADDR 0x40   // yakıt hücresi INA219 (A0 lehimsiz)
+#define INA_PV_ADDR 0x00   // PV INA219: şimdilik yok. İkinci INA219'u (A0 lehimli) PV hattına takınca 0x41 yapın
+```
+
+PV INA219'u eklerken: panel + → Vin+, Vin− → elektrolizör +, panelin − ucu → ESP32 GND. Akım eksi görünürse (`FC_I_NEG` / `PV_I_NEG` uyarısı) Vin+ ve Vin− ters bağlıdır.
+
+İkizdeki **📡 Canlı** panelinde "Ölçülen" kutusundan neyi ölçtüğünüzü seçin (tek hücre / seri / paralel). Panel, ölçülen akımda modelin beklediği gerilimi ve farkı gösterir.
 
 ## 1. Adafruit IO hesabı (bulut)
 

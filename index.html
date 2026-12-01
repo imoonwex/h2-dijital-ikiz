@@ -369,6 +369,10 @@ tbody tr:last-child td { border-bottom: 0; }
 .live-read { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 4px 8px; align-items: baseline; font-size: .85rem; }
 .live-read b { font-family: var(--font-data); font-weight: 400; font-size: 1rem; text-align: right; font-variant-numeric: tabular-nums; }
 .live-read .lh { color: var(--muted); font-size: .78rem; text-align: right; }
+.live-cmp { font-size: .84rem; border-radius: 6px; padding: 5px 8px; background: var(--surface-2); }
+.live-cmp b { font-family: var(--font-data); font-weight: 400; }
+.live-cmp.ok b { color: var(--ok); } .live-cmp.warn b { color: var(--warn); } .live-cmp.bad b { color: var(--o2); }
+.live-cmp span { color: var(--muted); }
 .live-warn { margin: 0; padding-left: 18px; color: var(--warn); font-size: .85rem; }
 .live-dlg { width: min(620px, calc(100vw - 32px)); }
 .live-body { padding: 14px 16px 16px; display: grid; gap: 12px; }
@@ -1315,7 +1319,7 @@ function step(dt) {
   if (LV && LV.fc_i != null) { S.fcI = Math.max(0, LV.fc_i); S.fcV = Math.max(0, LV.fc_v ?? 0); }   // ölçülen yakıt hücresi
   else { const fc = solveFc(S.fcS); S.fcI = fc.I; S.fcV = fc.V; }
   // H₂ tüketimi hücre akımlarının toplamıyla orantılı: seride 2·I, paralelde I (iki yarım akım)
-  const cellSum = S.conn === "p" ? S.fcI : 2 * S.fcI;
+  const cellSum = fcCellSum(S.fcI);   // canlı ölçümde "ölçülen" seçimi (tek/seri/paralel), yoksa S.conn
   S.cons = S.valve ? cellSum * 60 / (2 * F) / FC_UTIL * VM : 0;   // η_F < 1 ise daha çok H₂ harcanır
 
   const before = S.vH2;
@@ -1971,9 +1975,9 @@ function updateCalc(force) {
       li(T("Sağlama: enerji verimi = Faraday verimi × gerilim verimi (1,48 V termonötr gerilim)", "Check: energy efficiency = Faraday efficiency × voltage efficiency (1.48 V thermoneutral voltage)"), `η<sub>E</sub> = η<sub>F</sub> · 1,48 / U = ${num(eF, 3)} × 1,48 / ${num(U, 2)} = ${rs(pct(eF * 1.4813 / U * 100, 1))}`.replace(/1,48/g, lang === "en" ? "1.48" : "1,48")) : "");
   }
   // ---- 4. yakıt hücresi ----
-  const fcSum = S.conn === "p" ? S.fcI : 2 * S.fcI, Pel = S.fcV * S.fcI, nd = S.valve ? fcSum / (2 * F) / FC_UTIL : 0, PH = nd * HHV;
-  const connTxt = S.conn === "p" ? T("paralel", "parallel") : T("seri", "series");
-  const loadTxt = S.load === "motor" ? T("motor", "motor") : S.load === "open" ? T("açık devre", "open circuit") : fmtR(S.load);
+  const fm = fcMode(), fcSum = fcCellSum(S.fcI, fm), Pel = S.fcV * S.fcI, nd = S.valve ? fcSum / (2 * F) / FC_UTIL : 0, PH = nd * HHV;
+  const connTxt = fm === "1" ? T("tek hücre (ölçülen)", "single cell (measured)") : fm === "p" ? T("paralel", "parallel") : T("seri", "series");
+  const loadTxt = fm === "1" || (liveUse() && liveUse().fc_i != null) ? T("gerçek düzenekteki yük", "load on the real rig") : S.load === "motor" ? T("motor", "motor") : S.load === "open" ? T("açık devre", "open circuit") : fmtR(S.load);
   $("#kFCt").innerHTML = PH > 0 && Pel > 0
     ? tile(T("Yakıt hücresi verimi η<sub>YH</sub>", "Fuel cell efficiency η<sub>FC</sub>"), pct(Pel / PH * 100, 1), true) +
       tile(T("Harcanan H₂'nin gücü", "Power of H₂ used"), `${num(PH * 1000, 0)} mW`) +
@@ -1983,11 +1987,11 @@ function updateCalc(force) {
     ? li(T("Yakıt hücresi şu an H₂ harcamıyor (vana kapalı, açık devre ya da depo boş).", "The fuel cell is not using H₂ now (valve closed, open circuit or tank empty)."))
     : li(T(`Bağlantı: ${connTxt}, yük: ${loadTxt}`, `Connection: ${connTxt}, load: ${loadTxt}`), `U = ${num(S.fcV, 2)} V · I = ${num(S.fcI * 1000, 0)} mA`) +
       li(T("Yüke verilen elektrik gücü", "Electrical power to the load"), `P<sub>el</sub> = U · I = ${num(S.fcV, 2)} × ${num(S.fcI, 3)} = ${rs(num(Pel * 1000, 0) + " mW")}`) +
-      li(T(`Harcanan H₂ (Faraday yasası; ${S.conn === "p" ? "paralelde hücre akımlarının toplamı I" : "seride iki hücreden de I geçer: 2·I"})`, `H₂ used (Faraday's law; ${S.conn === "p" ? "in parallel the cell currents add up to I" : "in series I flows through both cells: 2·I"})`),
+      li(T(`Harcanan H₂ (Faraday yasası; ${fm === "1" ? "tek hücre: ΣI = I" : fm === "p" ? "paralelde hücre akımlarının toplamı I" : "seride iki hücreden de I geçer: 2·I"})`, `H₂ used (Faraday's law; ${fm === "1" ? "single cell: ΣI = I" : fm === "p" ? "in parallel the cell currents add up to I" : "in series I flows through both cells: 2·I"})`),
         `ṅ<sub>H₂</sub> = ΣI / (2F · η<sub>F</sub>) = ${num(fcSum, 3)} / (2 × 96485 × ${num(FC_UTIL, 2)}) = ${rs(num(nd * 1e6, 3) + " µmol/s")} (≈ ${num(nd * VM * 60, 2)} mL/${T("dk", "min")})`) +
       li(T("Harcanan hidrojenin gücü (HHV)", "Power of the hydrogen used (HHV)"), `P<sub>H₂</sub> = ṅ<sub>H₂</sub> · HHV = ${num(nd * 1e6, 3)}·10⁻⁶ × 285830 = ${rs(num(PH * 1000, 0) + " mW")}`) +
       li(T("Yakıt hücresi verimi", "Fuel cell efficiency"), `η<sub>${T("YH", "FC")}</sub> = P<sub>el</sub> / P<sub>H₂</sub> = ${num(Pel * 1000, 0)} / ${num(PH * 1000, 0)} = ${rs(pct(Pel / PH * 100, 1))}`, "key") +
-      li(T("Sağlama: hücre başına gerilim / 1,48 V", "Check: voltage per cell / 1.48 V"), `η<sub>${T("YH", "FC")}</sub> ≈ U<sub>${T("hücre", "cell")}</sub> / 1,48 = ${num(S.conn === "p" ? S.fcV : S.fcV / 2, 3)} / 1,48 = ${rs(pct((S.conn === "p" ? S.fcV : S.fcV / 2) / 1.4813 * 100, 1))}`.replace(/1,48/g, lang === "en" ? "1.48" : "1,48"));
+      li(T("Sağlama: hücre başına gerilim / 1,48 V", "Check: voltage per cell / 1.48 V"), `η<sub>${T("YH", "FC")}</sub> ≈ U<sub>${T("hücre", "cell")}</sub> / 1,48 = ${num(fm === "s" ? S.fcV / 2 : S.fcV, 3)} / 1,48 = ${rs(pct((fm === "s" ? S.fcV / 2 : S.fcV) / 1.4813 * 100, 1))}`.replace(/1,48/g, lang === "en" ? "1.48" : "1,48"));
   // ---- 5. toplam ----
   const pH2 = S.rate / 60 / VM * HHV, ePV = Pin > 0 ? Pout / Pin : 0, eEl = Pout > 0 ? pH2 / Pout : 0, eFC = PH > 0 ? Pel / PH : 0;
   const eFar = S.I > 0 ? S.rate / faradayRate(S.I) : 0, mn = lang === "tr" ? "dk" : "min", dash = "–";
@@ -2014,12 +2018,17 @@ function updateCalc(force) {
    H₂ üretimi ölçülen akımdan h2Rate() ile hesaplanır. Fan komutu ayrı konuya yazılır: "auto" | "on" | "off". */
 const LIVE_STALE = 20000;
 const LIVE = { client: null, state: "off", msg: "", data: null, at: 0, use: true, lastWarn: [] };
-const LIVE_DEF = { url: "wss://io.adafruit.com:443/mqtt/", user: "", key: "", tele: "{user}/feeds/h2-olcum", cmd: "{user}/feeds/h2-fan", remember: false };
+const LIVE_DEF = { url: "wss://io.adafruit.com:443/mqtt/", user: "", key: "", tele: "{user}/feeds/h2-olcum", cmd: "{user}/feeds/h2-fan", remember: false, fcCells: "1" };
 let liveCfg = { ...LIVE_DEF };
 try { const c = JSON.parse(localStorage.getItem("h2twin-live") || "null"); if (c) liveCfg = { ...LIVE_DEF, ...c }; } catch (e) {}
 const liveTopic = (tpl) => String(tpl).split("{user}").join(liveCfg.user);
 function liveFresh() { return !!LIVE.data && Date.now() - LIVE.at < LIVE_STALE; }
 function liveUse() { return LIVE.use && liveFresh() ? LIVE.data : null; }
+// Yakıt hücresi düzeni: canlı yakıt hücresi ölçümü kullanılıyorsa ESP32'nin ölçtüğü düzen ("1" tek hücre | "s" seri | "p" paralel),
+// yoksa simülasyondaki bağlantı (S.conn). H₂ tüketimi ve modelle karşılaştırma buna göre yapılır.
+function fcMode() { const LV = liveUse(); return LV && LV.fc_i != null ? (liveCfg.fcCells || "1") : S.conn; }
+function fcCellSum(I, m = fcMode()) { return m === "s" ? 2 * I : I; }                      // hücre akımlarının toplamı
+function liveFcModel(I) { const m = liveCfg.fcCells || "1"; return m === "s" ? 2 * fcCellV(I) : m === "p" ? fcCellV(I / 2) : fcCellV(I); }
 const LIVE_TXT = {
   tr: { btn: "📡 Canlı", title: "📡 Canlı ölçüm bağlantısı", pnl: "📡 Canlı ölçüm", use: "Simülasyon yerine ölçümleri kullan",
     intro: "ESP32'deki INA219 ve DS18B20 ölçümleri MQTT üzerinden buraya gelir. Bağlanınca PV ve yakıt hücresinin gerilim ve akımı simülasyon yerine ölçümden alınır; H₂ üretimi ölçülen akımdan modelle hesaplanır.",
@@ -2030,7 +2039,9 @@ const LIVE_TXT = {
     st: { off: "Bağlı değil", wait: "Bağlanıyor…", on: "Bağlı, ölçüm bekleniyor…", data: "Bağlı, ölçüm geliyor", stale: "Bağlı, ama 20 s'dir ölçüm gelmedi", err: "Hata" },
     ago: (s) => `${s} s önce`, none: "henüz ölçüm yok", pv: "PV", fc: "Yakıt h.", temp: "Sıcaklık", tfc: "yakıt h.", tel: "elektrolizör",
     fan: "Fan", fanOn: "AÇIK", fanOff: "kapalı", modes: { auto: "oto", on: "elle açık", off: "elle kapalı", pct: "yüzde" }, fAuto: "Oto", fOn: "Aç", fOff: "Kapat",
-    fanSent: (c) => `Fan komutu gönderildi: ${c}`, noWarn: "Uyarı yok", badge: "📡 Gerçek ölçüm kullanılıyor · ışık kademesi ve panel ayarları devre dışı", rssi: "Wi-Fi" },
+    fanSent: (c) => `Fan komutu gönderildi: ${c}`, noWarn: "Uyarı yok", badge: "📡 Gerçek ölçüm kullanılıyor · ışık kademesi ve panel ayarları devre dışı", badgeFc: "📡 Yakıt hücresi gerçek ölçümden · PV simülasyonda", rssi: "Wi-Fi",
+    cells: "Ölçülen", c1: "tek hücre", cs: "seri (2 hücre)", cp: "paralel (2 hücre)", pvSim: "ölçülmüyor, simülasyonda",
+    model: (u, ma) => `Model, ölçülen ${ma} mA'de: ${u} V`, diff: "fark", cmpOk: "modelle uyumlu", cmpWarn: "modelden biraz farklı", cmpBad: "modelden çok farklı (gaz? bağlantı?)" },
   en: { btn: "📡 Live", title: "📡 Live measurement connection", pnl: "📡 Live measurement", use: "Use measurements instead of the simulation",
     intro: "The ESP32's INA219 and DS18B20 readings arrive here over MQTT. Once connected, the PV and fuel cell voltage and current come from the measurements instead of the simulation; H₂ production is worked out by the model from the measured current.",
     url: "Server (WebSocket)", user: "User name", key: "Key / password (Adafruit IO Key)", tele: "Measurement topic", cmd: "Fan command topic",
@@ -2040,14 +2051,16 @@ const LIVE_TXT = {
     st: { off: "Not connected", wait: "Connecting…", on: "Connected, waiting for data…", data: "Connected, data arriving", stale: "Connected, but no data for 20 s", err: "Error" },
     ago: (s) => `${s} s ago`, none: "no data yet", pv: "PV", fc: "Fuel cell", temp: "Temperature", tfc: "fuel cell", tel: "electrolyzer",
     fan: "Fan", fanOn: "ON", fanOff: "off", modes: { auto: "auto", on: "manual on", off: "manual off", pct: "percent" }, fAuto: "Auto", fOn: "On", fOff: "Off",
-    fanSent: (c) => `Fan command sent: ${c}`, noWarn: "No warnings", badge: "📡 Using real measurements · light level and panel settings are off", rssi: "Wi-Fi" },
+    fanSent: (c) => `Fan command sent: ${c}`, noWarn: "No warnings", badge: "📡 Using real measurements · light level and panel settings are off", badgeFc: "📡 Fuel cell from real measurements · PV simulated", rssi: "Wi-Fi",
+    cells: "Measured", c1: "single cell", cs: "series (2 cells)", cp: "parallel (2 cells)", pvSim: "not measured, simulated",
+    model: (u, ma) => `Model at the measured ${ma} mA: ${u} V`, diff: "difference", cmpOk: "matches the model", cmpWarn: "a little off the model", cmpBad: "far off the model (gas? wiring?)" },
 };
 const LT = () => LIVE_TXT[lang] || LIVE_TXT.tr;
 const WARN_TXT = {
   tr: { T_FC_HIGH: "Yakıt hücresi sıcaklığı yüksek", T_EL_HIGH: "Elektrolizör sıcaklığı yüksek", PV_I_HIGH: "PV akımı 1,9 A'yı aştı", FC_I_HIGH: "Yakıt hücresi akımı 1,9 A'yı aştı",
-    INA_PV_MISSING: "PV akım sensörü (INA219 0x40) bulunamadı", INA_FC_MISSING: "Yakıt hücresi akım sensörü (INA219 0x41) bulunamadı", T_FC_MISSING: "Yakıt hücresi sıcaklık sensörü okunamıyor", T_EL_MISSING: "Elektrolizör sıcaklık sensörü okunamıyor" },
+    INA_PV_MISSING: "PV akım sensörü (INA219 0x40) bulunamadı", INA_FC_MISSING: "Yakıt hücresi akım sensörü (INA219 0x41) bulunamadı", T_FC_MISSING: "Yakıt hücresi sıcaklık sensörü okunamıyor", T_EL_MISSING: "Elektrolizör sıcaklık sensörü okunamıyor", FC_I_NEG: "Yakıt hücresi akımı eksi: INA219 Vin+ / Vin− ters bağlı", PV_I_NEG: "PV akımı eksi: INA219 Vin+ / Vin− ters bağlı" },
   en: { T_FC_HIGH: "Fuel cell temperature high", T_EL_HIGH: "Electrolyzer temperature high", PV_I_HIGH: "PV current above 1.9 A", FC_I_HIGH: "Fuel cell current above 1.9 A",
-    INA_PV_MISSING: "PV current sensor (INA219 0x40) not found", INA_FC_MISSING: "Fuel cell current sensor (INA219 0x41) not found", T_FC_MISSING: "Fuel cell temperature sensor not reading", T_EL_MISSING: "Electrolyzer temperature sensor not reading" },
+    INA_PV_MISSING: "PV current sensor (INA219 0x40) not found", INA_FC_MISSING: "Fuel cell current sensor (INA219 0x41) not found", T_FC_MISSING: "Fuel cell temperature sensor not reading", T_EL_MISSING: "Electrolyzer temperature sensor not reading", FC_I_NEG: "Fuel cell current negative: INA219 Vin+ / Vin− swapped", PV_I_NEG: "PV current negative: INA219 Vin+ / Vin− swapped" },
 };
 const warnTxt = (c) => (WARN_TXT[lang] || WARN_TXT.tr)[c] || c;
 function saveLiveCfg() {
@@ -2102,7 +2115,7 @@ function renderLiveStatus() {
   const k = liveStateKey(), dot = $("#liveDot");
   dot.className = "live-dot" + (k === "data" ? " on" : k === "err" ? " err" : k === "off" ? "" : " wait");
   $("#liveBtnTxt").textContent = LT().btn;
-  const b = $("#liveBadge"), u = !!liveUse(); b.hidden = !u; if (u) b.textContent = LT().badge;
+  const b = $("#liveBadge"), LV = liveUse(); b.hidden = !LV; if (LV) b.textContent = LV.pv_i == null ? LT().badgeFc : LT().badge;
   const st = $("#lvStat");
   if (st) { st.className = "live-stat " + (k === "data" ? "on" : k === "err" ? "err" : k === "off" ? "" : "wait"); st.textContent = LT().st[k] + (LIVE.msg ? ` · ${LIVE.msg}` : ""); }
 }
@@ -2116,8 +2129,12 @@ function renderLivePanel() {
   p.innerHTML = `<h2><span>${T.pnl}</span><span class="live-age${d && !liveFresh() ? " stale" : ""}">${d ? T.ago(age) : T.none}</span></h2>
     <label class="chk"><input type="checkbox" id="liveUse" ${LIVE.use ? "checked" : ""}> <span>${T.use}</span></label>
     <div class="live-read"><span></span><span class="lh">U (V)</span><span class="lh">I (A)</span><span class="lh">P (W)</span>
-      ${row(T.pv, f(d && d.pv_v, 2), f(d && d.pv_i, 3), f(d && d.pv_p, 2))}
-      ${row(T.fc, f(d && d.fc_v, 2), f(d && d.fc_i, 3), f(d && d.fc_p, 3))}</div>
+      ${d && d.pv_v == null && d.pv_i == null ? `<span>${T.pv}</span><span class="lh" style="grid-column:span 3;text-align:left">${T.pvSim}</span>` : row(T.pv, f(d && d.pv_v, 2), f(d && d.pv_i, 3), f(d && d.pv_p, 2))}
+      ${row(T.fc, f(d && d.fc_v, 3), f(d && d.fc_i, 4), f(d && d.fc_p, 4))}</div>
+    <div class="field"><span>${T.cells}</span><select id="liveCells">${[["1", T.c1], ["s", T.cs], ["p", T.cp]].map(([v, l]) => `<option value="${v}"${(liveCfg.fcCells || "1") === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+    ${d && d.fc_v != null ? (() => { const Im = d.fc_i || 0, Um = liveFcModel(Im), df = (d.fc_v - Um) * 1000, a = Math.abs(df);
+      const k = a < 30 ? "ok" : a < 80 ? "warn" : "bad";
+      return `<div class="live-cmp ${k}">${T.model(num(Um, 3), num(Im * 1000, 1))} · ${T.diff} <b>${df > 0 ? "+" : ""}${num(df, 0)} mV</b> <span>(${k === "ok" ? T.cmpOk : k === "warn" ? T.cmpWarn : T.cmpBad})</span></div>`; })() : ""}
     <div class="lvl-info"><span>${T.temp} ${T.tfc} <b>${f(d && d.t_fc, 1)} °C</b></span><span>${T.tel} <b>${f(d && d.t_el, 1)} °C</b></span>${d && d.rssi != null ? `<span>${T.rssi} <b>${d.rssi} dBm</b></span>` : ""}</div>
     <div class="field"><span>${T.fan}: <b>${d ? (d.fan ? `${T.fanOn} %${d.fan_pct ?? ""}` : T.fanOff) : "–"}</b>${d && d.fan_mode ? ` (${T.modes[d.fan_mode] || d.fan_mode})` : ""}</span>
       <div class="seg" style="flex:none">${[["auto", T.fAuto], ["on", T.fOn], ["off", T.fOff]].map(([c, l]) => `<button type="button" data-fan="${c}" class="${d && d.fan_mode === c ? "on" : ""}" ${LIVE.state === "on" ? "" : "disabled"}>${l}</button>`).join("")}</div></div>
@@ -2126,7 +2143,7 @@ function renderLivePanel() {
 function readLiveForm() {
   const v = (id) => { const e = $("#" + id); return e ? e.value.trim() : ""; };
   if (!$("#lvUrl")) return;
-  liveCfg = { url: v("lvUrl") || LIVE_DEF.url, user: v("lvUser"), key: $("#lvKey").value, tele: v("lvTele") || LIVE_DEF.tele, cmd: v("lvCmd") || LIVE_DEF.cmd, remember: $("#lvRem").checked };
+  liveCfg = { url: v("lvUrl") || LIVE_DEF.url, user: v("lvUser"), key: $("#lvKey").value, tele: v("lvTele") || LIVE_DEF.tele, cmd: v("lvCmd") || LIVE_DEF.cmd, remember: $("#lvRem").checked, fcCells: liveCfg.fcCells || "1" };
 }
 function renderLiveDlg() {
   const T = LT(), esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -2153,7 +2170,10 @@ $("#liveDlg").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.id === "lvConn") liveConnect(); else if (b.id === "lvDisc") liveDisconnect();
 });
-$("#pnlLive").addEventListener("change", (e) => { if (e.target.id === "liveUse") { LIVE.use = e.target.checked; renderLiveStatus(); updateUi(); } });
+$("#pnlLive").addEventListener("change", (e) => {
+  if (e.target.id === "liveUse") { LIVE.use = e.target.checked; renderLiveStatus(); updateUi(); }
+  else if (e.target.id === "liveCells") { liveCfg.fcCells = e.target.value; saveLiveCfg(); renderLivePanel(); updateUi(); }
+});
 $("#pnlLive").addEventListener("click", (e) => { const b = e.target.closest("button[data-fan]"); if (b) liveFan(b.dataset.fan); });
 // her saniye: "x s önce" yazısı ve veri bayatladıysa simülasyona dönüş
 if (!/[?&]record\b/.test(location.search)) setInterval(() => {

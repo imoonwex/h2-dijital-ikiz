@@ -1,8 +1,10 @@
 /*
   H₂ dijital ikiz – ESP32 ölçüm düğümü
   ------------------------------------
-  Ölçer:  INA219 #1 (0x40) PV hattı      : Vin+ panel +, Vin− elektrolizör +
-          INA219 #2 (0x41) yakıt hücresi : Vin+ yakıt hücresi +, Vin− yük +   (A0 köprüsü lehimli)
+  Ölçer:  INA219 yakıt hücresi (şu an 0x40, A0 lehimsiz): Vin+ yakıt hücresi +, Vin− yük +, yük − → yakıt hücresi −
+          INA219 PV hattı (ileride, 0x41, A0 lehimli)     : Vin+ panel +, Vin− elektrolizör +
+          Adresler aşağıdaki INA_FC_ADDR / INA_PV_ADDR ayarlarından seçilir (0 = takılı değil).
+          ÖNEMLİ: yakıt hücresinin (ve ileride panelin) − ucu ESP32 GND'sine bağlı olmalı; yoksa gerilim yanlış okunur.
           2 × DS18B20 (tek 1-Wire hattı, 4,7 kΩ pull-up): yakıt hücresi ve elektrolizör sıcaklığı
   Gösterir: SSD1306 0,96" OLED (0x3C) – üst 16 piksel sarı (durum), alt kısım mavi (ölçümler)
   Sürer:  D4184 MOSFET modülüyle fan (PWM en çok %55: setin fanı 3 V, besleme 5 V)
@@ -38,6 +40,12 @@
 #define PIN_FAN     27
 
 // ---------------- ayarlar (şifre değil, kodda kalabilir) ----------------
+// INA219 adresleri (0 = takılı değil). Şu an tek INA219 yakıt hücresinde (A0 lehimsiz → 0x40).
+// İleride PV hattına ikinci INA219 (A0 lehimli → 0x41) eklenince INA_PV_ADDR'yi 0x41 yapın.
+#define INA_FC_ADDR 0x40
+#define INA_PV_ADDR 0x00
+const uint8_t  INA_SAMPLES   = 10;      // her ölçümde 10 okumanın ortalaması
+const float    I_ZERO_A      = 0.001;   // 1 mA'in altı 0 sayılır (gürültü)
 const uint8_t  FAN_MAX_PCT   = 55;      // 5 V × %55 ≈ 2,75 V ortalama: setin fanı en çok 3 V
 const float    FAN_ON_C      = 40.0;    // otomatik mod: bu sıcaklıkta fan açılır
 const float    FAN_OFF_C     = 35.0;    // ... bu sıcaklığın altına inince kapanır (histerezis)
@@ -59,7 +67,7 @@ const uint8_t  FAN_PWM_BITS  = 8;
 #endif
 
 // ---------------- nesneler ----------------
-Adafruit_INA219  inaPV(0x40), inaFC(0x41);
+Adafruit_INA219  inaFC(INA_FC_ADDR ? INA_FC_ADDR : 0x40), inaPV(INA_PV_ADDR ? INA_PV_ADDR : 0x41);
 OneWire          oneWire(PIN_ONEWIRE);
 DallasTemperature ds(&oneWire);
 Adafruit_SSD1306 oled(128, 64, &Wire, -1);
@@ -86,12 +94,16 @@ static const char* fanModeName() {
 }
 static void addWarn(const char* code) { if (nWarn < 8) warn[nWarn++] = code; }
 
+bool i2cHas(uint8_t addr) { Wire.beginTransmission(addr); return Wire.endTransmission() == 0; }
+
+// INA_SAMPLES okumanın ortalaması. v = kaynak ucu (Vin+ = bus + şönt): yakıt hücresinin / panelin kendi gerilimi.
 void readIna(Adafruit_INA219& ina, bool ok, Line& L) {
   if (!ok) { L = Line(); return; }
-  float bus = ina.getBusVoltage_V();          // Vin− ile GND arası (yük tarafı)
-  float shunt = ina.getShuntVoltage_mV();     // Vin+ − Vin−
-  float i = ina.getCurrent_mA() / 1000.0f;
-  if (fabsf(i) < 0.002f) i = 0;               // gürültü
+  float bus = 0, shunt = 0, ma = 0;
+  for (uint8_t k = 0; k < INA_SAMPLES; k++) { bus += ina.getBusVoltage_V(); shunt += ina.getShuntVoltage_mV(); ma += ina.getCurrent_mA(); delay(5); }
+  bus /= INA_SAMPLES; shunt /= INA_SAMPLES;
+  float i = ma / INA_SAMPLES / 1000.0f;
+  if (fabsf(i) < I_ZERO_A) i = 0;
   L.vl = bus; L.v = bus + shunt / 1000.0f; L.i = i; L.p = L.v * i;
 }
 
@@ -205,6 +217,19 @@ void drawOled() {
   oled.setCursor(0, 0);
   oled.print(WiFi.status() == WL_CONNECTED ? "WiFi OK " : "WiFi -- ");
   oled.print(mqtt.connected() ? "MQTT OK" : "MQTT --");
+  if (!INA_PV_ADDR) {
+    // yalnızca yakıt hücresi ölçülüyor: büyük gösterim (mavi bölge 16–63)
+    oled.setCursor(0, 8); oled.print("YAKIT HUCRESI");
+    if (!okFC) { oled.setCursor(0, 30); oled.print("INA219 YOK (0x40?)"); oled.display(); return; }
+    oled.setTextSize(2);
+    snprintf(l, sizeof(l), "%.3f V", isnan(fc.v) ? 0 : fc.v); oled.setCursor(0, 18); oled.print(l);
+    snprintf(l, sizeof(l), "%.1f mA", isnan(fc.i) ? 0 : fc.i * 1000); oled.setCursor(0, 36); oled.print(l);
+    oled.setTextSize(1);
+    snprintf(l, sizeof(l), "P %.1f mW", isnan(fc.p) ? 0 : fc.p * 1000); oled.setCursor(0, 56); oled.print(l);
+    if (nWarn) { oled.setCursor(72, 56); oled.print("! uyari"); }
+    else if (!isnan(tFC)) { snprintf(l, sizeof(l), "%.1fC", tFC); oled.setCursor(92, 56); oled.print(l); }
+    oled.display(); return;
+  }
   snprintf(l, sizeof(l), "Fan %-4s %3u%%", fanModeName(), fanPct); oled.setCursor(0, 8); oled.print(l);
   // mavi bölge (16–63): ölçümler
   snprintf(l, sizeof(l), "PV %4.2fV %5.3fA", isnan(pv.v) ? 0 : pv.v, isnan(pv.i) ? 0 : pv.i); oled.setCursor(0, 18); oled.print(l);
@@ -241,8 +266,12 @@ void setup() {
   Wire.begin(PIN_SDA, PIN_SCL);
   FAN_PWM_INIT(); FAN_PWM_WRITE(0);
 
-  okPV = inaPV.begin(); okFC = inaFC.begin();          // varsayılan kalibrasyon: 32 V, 2 A (0,1 Ω şönt)
-  Serial.printf("INA219 PV (0x40): %s, YH (0x41): %s\n", okPV ? "var" : "YOK", okFC ? "var" : "YOK");
+  // kalibrasyon 32 V, 2 A (0,1 Ω şönt)
+  okFC = INA_FC_ADDR && i2cHas(INA_FC_ADDR) && inaFC.begin(); if (okFC) inaFC.setCalibration_32V_2A();
+  okPV = INA_PV_ADDR && i2cHas(INA_PV_ADDR) && inaPV.begin(); if (okPV) inaPV.setCalibration_32V_2A();
+  Serial.printf("INA219 yakit hucresi (0x%02X): %s\n", INA_FC_ADDR, okFC ? "var" : "YOK");
+  if (INA_PV_ADDR) Serial.printf("INA219 PV (0x%02X): %s\n", INA_PV_ADDR, okPV ? "var" : "YOK");
+  else Serial.println("INA219 PV: ayarda kapali (PV ikizde simulasyonda kalir)");
 
   scanTemps();
 
@@ -277,8 +306,10 @@ void loop() {
     ds.requestTemperatures();                            // bir sonraki okuma için (bloklamaz)
 
     nWarn = 0;
-    if (!okPV) addWarn("INA_PV_MISSING");
-    if (!okFC) addWarn("INA_FC_MISSING");
+    if (INA_PV_ADDR && !okPV) addWarn("INA_PV_MISSING");
+    if (INA_FC_ADDR && !okFC) addWarn("INA_FC_MISSING");
+    if (!isnan(fc.i) && fc.i < -I_ZERO_A) addWarn("FC_I_NEG");        // Vin+ / Vin− ters bağlı
+    if (!isnan(pv.i) && pv.i < -I_ZERO_A) addWarn("PV_I_NEG");
     if (isnan(tFC)) addWarn("T_FC_MISSING");
     if (isnan(tEL)) addWarn("T_EL_MISSING");
     if (!isnan(tFC) && tFC > T_WARN_C) addWarn("T_FC_HIGH");
