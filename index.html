@@ -83,7 +83,15 @@ button:focus-visible, .tab:focus-visible, input:focus-visible { outline: 3px sol
 
 main.wrap { padding-block: 18px 40px; display: grid; gap: 18px; }
 .lab { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
-@media (max-width: 1020px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.lab-left { display: grid; gap: 18px; min-width: 0; }
+.exp-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+@media (max-width: 1020px) {
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  /* tek sütunda sıra: sahne → cihaz ayarları → zaman ve kronometre */
+  .lab-left { display: contents; }
+  .lab-left > .stage { order: 1; } .lab > .console { order: 2; } .lab-left > .exp-row { order: 3; }
+}
+@media (max-width: 640px) { .exp-row { grid-template-columns: minmax(0, 1fr); } }
 
 .stage { background: var(--stage); border: 1px solid var(--stage-line); border-radius: 10px; overflow: hidden; min-width: 0; }
 .stage svg { display: block; width: 100%; height: auto; }
@@ -160,12 +168,7 @@ main.wrap { padding-block: 18px 40px; display: grid; gap: 18px; }
 .tot-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font: 1.05rem var(--font-data); }
 .tot-row .op { color: var(--muted); }
 .tot-row .res { color: var(--accent); font-weight: 700; font-size: 1.3rem; }
-/* sahnenin altındaki panel açısı çubuğu */
-.stage-bar { background: var(--surface); border-top: 1px solid var(--stage-line); padding: 10px 14px 12px; display: grid; gap: 8px; }
-.sb-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-.sb-head b { font: 600 .95rem var(--font-display); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
-.sb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.sb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 22px; }
+/* Panel bölümü (sağ sütun, #angBar): panel tipi, sıcaklık, açı */
 .sb-grp { display: grid; gap: 6px; align-content: start; min-width: 0; }
 .sb-ang { grid-column: 1 / -1; border-top: 1px dashed var(--line); padding-top: 10px; }
 .sb-l { font-size: .9rem; font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
@@ -180,6 +183,10 @@ main.wrap { padding-block: 18px 40px; display: grid; gap: 18px; }
 .ang-pre { flex: 0 1 auto; }
 .ang-pre button { padding: 6px 10px; font-family: var(--font-data); font-weight: 400; }
 .sb-row .ang-row { flex: 1 1 220px; }
+/* Panel bölümü (sağ sütun): üç grup kesikli çizgiyle ayrılır */
+.pv-pnl .sb-grp + .sb-grp { border-top: 1px dashed var(--line); padding-top: 10px; }
+.pv-pnl .ang-pre { width: 100%; }
+.pv-pnl .ang-pre button { padding: 7px 2px; }
 .ang-row { display: flex; align-items: center; gap: 10px; }
 .ang-row input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
 .ang-num { display: inline-flex; align-items: center; gap: 3px; font-family: var(--font-data); }
@@ -450,6 +457,7 @@ footer.wrap { padding-block: 0 28px; color: var(--muted); font-size: .8rem; }
 
 <main class="wrap">
   <section class="lab">
+    <div class="lab-left">
     <div class="stage">
       <div class="live-badge" id="liveBadge" hidden></div>
       <svg id="scene" viewBox="0 0 1100 840" role="img" aria-labelledby="sceneTitle">
@@ -708,43 +716,36 @@ footer.wrap { padding-block: 0 28px; color: var(--muted); font-size: .8rem; }
         <path id="beam" d="M146,556 L250,380 L472,380 L472,690 L250,690 L146,664 Z" fill="url(#gBeam)" opacity=".5" style="mix-blend-mode:screen" pointer-events="none"/>
         <text id="irrTxt" x="190" y="760" text-anchor="middle" class="lbl-tick" style="fill:var(--muted)">0 W/m²</text>
       </svg>
-      <!-- Panel çubuğu: panelin özellikleri (tip, sıcaklık, açı) sahnenin altında, panelin olduğu sütunda -->
-      <div class="stage-bar" id="angBar">
-        <div class="sb-head"><b data-i18n="panelH">Panel</b></div>
-        <div class="sb-grid">
-        <div class="sb-grp">
-          <span class="sb-l" data-i18n="pvType">Panel tipi</span>
-          <div class="seg" id="pvSeg">
-            <button type="button" data-pv="m" class="on" data-i18n="pvMs">Model (6 hücre)</button>
-            <button type="button" data-pv="r" data-i18n="pvRs">Üretici (4 hücre)</button>
-          </div>
+    </div>
+    <!-- Deneyin akışı: zaman ve kronometre sahnenin altında yan yana (sağ sütun cihaz ayarları: ışık → panel → yakıt hücresi) -->
+    <div class="exp-row">
+      <div class="panel" id="pnlTime">
+        <h2 data-i18n="timeH">Zaman</h2>
+        <div class="seg" id="speedSeg">
+          <button type="button" data-speed="1" class="on">1×</button>
+          <button type="button" data-speed="10">10×</button>
+          <button type="button" data-speed="60">60×</button>
         </div>
-        <div class="sb-grp">
-          <span class="sb-l"><span data-i18n="tempH">Panel sıcaklığı</span><span class="hint" id="tInfo"></span></span>
-          <div class="temp-row">
-            <button class="btn" type="button" data-dt="-5" aria-label="−5 °C">❄️ −5</button>
-            <output id="tBarVal" class="temp-mid">25 °C</output>
-            <button class="btn" type="button" data-dt="5" aria-label="+5 °C">🔥 +5</button>
-            <input type="range" id="tBarRng" min="0" max="100" step="1" value="25" aria-label="T (°C)">
-          </div>
-          <label class="chk"><input type="checkbox" id="tAuto"> <span data-i18n="autoHeat">Lamba paneli ısıtsın (otomatik ısınma)</span></label>
-          <span class="hint" data-i18n="tempHint">25 °C = laboratuvar koşulu. Ayrıntılı hesap: ⚡ Verim › Panel ve sıcaklık</span>
-        </div>
-        <div class="sb-grp sb-ang">
-        <span class="sb-l"><span data-i18n="angH">Panel açısı θ</span><span class="hint" id="angInfo"></span></span>
-        <div class="sb-row">
-          <div class="seg ang-pre" id="angPre" role="group" aria-label="θ">
-            <button type="button" data-a="0">0°</button><button type="button" data-a="15">15°</button><button type="button" data-a="30">30°</button><button type="button" data-a="45">45°</button><button type="button" data-a="60">60°</button><button type="button" data-a="75">75°</button><button type="button" data-a="90">90°</button>
-          </div>
-          <div class="ang-row">
-            <input type="range" id="angRng" min="0" max="90" step="1" value="0" aria-label="θ">
-            <span class="ang-num"><input type="number" id="angNum" min="0" max="90" step="1" value="0" inputmode="numeric" aria-label="θ (°)">°</span>
-          </div>
-        </div>
-        <span class="hint" data-i18n="angHint">0° = panel lambaya dik (laboratuvar ölçümleri bu konumda alındı)</span>
-        </div>
+        <div class="row">
+          <button class="btn" id="btnPause" type="button" data-i18n="pause">Duraklat</button>
+          <button class="btn" id="btnReset" type="button" data-i18n="reset">Sıfırla</button>
+          <span class="sw-sub"><span data-i18n="simTime">Deney süresi</span> <b id="simT" style="color:var(--fg)">00:00</b></span>
         </div>
       </div>
+      <div class="panel" id="pnlSw">
+        <h2 data-i18n="swH">Kronometre ölçümü</h2>
+        <div class="row" style="justify-content:space-between">
+          <span class="sw-display" id="swTime">00:00</span>
+          <span class="sw-sub">ΔH₂ <b id="swH2">0,0 mL</b></span>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="btnSw" type="button" data-i18n="start">Başlat</button>
+          <button class="btn" id="btnSwReset" type="button" data-i18n="clear">Sıfırla</button>
+          <button class="btn" id="btnRec" type="button" data-i18n="record">Anlık kaydet</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="swAuto" checked> <span data-i18n="auto20">20 dakikada otomatik durdur ve kaydet</span></label>
+      </div>
+    </div>
     </div>
 
     <aside class="console">
@@ -766,17 +767,38 @@ footer.wrap { padding-block: 0 28px; color: var(--muted); font-size: .8rem; }
         <div class="lvl-info"><span><span data-i18n="level">Kademe</span> <b id="lvlNum">4/16</b></span><span><b id="lvlG">0</b> W/m²</span><span><span data-i18n="group">Grup</span> <b id="lvlGrp">4</b></span></div>
       </div>
 
-      <div class="panel" id="pnlTime">
-        <h2 data-i18n="timeH">Zaman</h2>
-        <div class="seg" id="speedSeg">
-          <button type="button" data-speed="1" class="on">1×</button>
-          <button type="button" data-speed="10">10×</button>
-          <button type="button" data-speed="60">60×</button>
+      <!-- Panel: panelin özellikleri (tip, sıcaklık, açı) bir arada, ışık panelinin hemen altında.
+           (Önce sahnenin altındaydı; kullanıcı görmek için çok kaydırıyordu. Sahnenin köşesine binen küçük kart da beğenilmedi.) -->
+      <div class="panel pv-pnl" id="angBar">
+        <h2 data-i18n="panelH">Panel</h2>
+        <div class="sb-grp">
+          <span class="sb-l" data-i18n="pvType">Panel tipi</span>
+          <div class="seg" id="pvSeg">
+            <button type="button" data-pv="m" class="on" data-i18n="pvMs">Model (6 hücre)</button>
+            <button type="button" data-pv="r" data-i18n="pvRs">Üretici (4 hücre)</button>
+          </div>
         </div>
-        <div class="row">
-          <button class="btn" id="btnPause" type="button" data-i18n="pause">Duraklat</button>
-          <button class="btn" id="btnReset" type="button" data-i18n="reset">Sıfırla</button>
-          <span class="sw-sub"><span data-i18n="simTime">Deney süresi</span> <b id="simT" style="color:var(--fg)">00:00</b></span>
+        <div class="sb-grp">
+          <span class="sb-l"><span data-i18n="tempH">Panel sıcaklığı</span><span class="hint" id="tInfo"></span></span>
+          <div class="temp-row">
+            <button class="btn" type="button" data-dt="-5" aria-label="−5 °C">❄️ −5</button>
+            <output id="tBarVal" class="temp-mid">25 °C</output>
+            <button class="btn" type="button" data-dt="5" aria-label="+5 °C">🔥 +5</button>
+            <input type="range" id="tBarRng" min="0" max="100" step="1" value="25" aria-label="T (°C)">
+          </div>
+          <label class="chk"><input type="checkbox" id="tAuto"> <span data-i18n="autoHeat">Lamba paneli ısıtsın (otomatik ısınma)</span></label>
+          <span class="hint" data-i18n="tempHint">25 °C = laboratuvar koşulu. Ayrıntılı hesap: ⚡ Verim › Panel ve sıcaklık</span>
+        </div>
+        <div class="sb-grp">
+          <span class="sb-l"><span data-i18n="angH">Panel açısı θ</span><span class="hint" id="angInfo"></span></span>
+          <div class="seg ang-pre" id="angPre" role="group" aria-label="θ">
+            <button type="button" data-a="0">0°</button><button type="button" data-a="15">15°</button><button type="button" data-a="30">30°</button><button type="button" data-a="45">45°</button><button type="button" data-a="60">60°</button><button type="button" data-a="75">75°</button><button type="button" data-a="90">90°</button>
+          </div>
+          <div class="ang-row">
+            <input type="range" id="angRng" min="0" max="90" step="1" value="0" aria-label="θ">
+            <span class="ang-num"><input type="number" id="angNum" min="0" max="90" step="1" value="0" inputmode="numeric" aria-label="θ (°)">°</span>
+          </div>
+          <span class="hint" data-i18n="angHint">0° = panel lambaya dik (laboratuvar ölçümleri bu konumda alındı)</span>
         </div>
       </div>
 
@@ -810,19 +832,6 @@ footer.wrap { padding-block: 0 28px; color: var(--muted); font-size: .8rem; }
         <p class="hint" style="margin:0" data-i18n="loadHint">Direnç seçip noktaları kaydedin; I–V ve güç eğrisi Grafikler sekmesinde çizilir.</p>
       </div>
 
-      <div class="panel" id="pnlSw">
-        <h2 data-i18n="swH">Kronometre ölçümü</h2>
-        <div class="row" style="justify-content:space-between">
-          <span class="sw-display" id="swTime">00:00</span>
-          <span class="sw-sub">ΔH₂ <b id="swH2">0,0 mL</b></span>
-        </div>
-        <div class="row">
-          <button class="btn primary" id="btnSw" type="button" data-i18n="start">Başlat</button>
-          <button class="btn" id="btnSwReset" type="button" data-i18n="clear">Sıfırla</button>
-          <button class="btn" id="btnRec" type="button" data-i18n="record">Anlık kaydet</button>
-        </div>
-        <label class="chk"><input type="checkbox" id="swAuto" checked> <span data-i18n="auto20">20 dakikada otomatik durdur ve kaydet</span></label>
-      </div>
     </aside>
   </section>
 
@@ -1725,7 +1734,7 @@ function setTemp(v) {
 function updateTempUi() {
   const tx = $("#pvTemp"); tx.textContent = `🌡 ${Math.round(S.Tp)} °C`;
   tx.style.fill = Math.round(S.Tp) > 25 ? "#c0392b" : Math.round(S.Tp) < 25 ? "#117f9f" : "#31404d";
-  // Panel çubuğu (sahnenin altı): değer, kaydırıcı ve 25 °C'ye göre en yüksek güç
+  // Panel bölümü (sağ sütun): değer, kaydırıcı ve 25 °C'ye göre en yüksek güç
   const bv = $("#tBarVal"); bv.textContent = `${Math.round(S.Tp)} °C`; bv.classList.toggle("hot", Math.round(S.Tp) > 25); bv.classList.toggle("cold", Math.round(S.Tp) < 25);
   if (document.activeElement !== $("#tBarRng")) $("#tBarRng").value = Math.round(S.Tp);
   const base = S.pv === "r" ? PVR : PV, lv = S.level || 8;
@@ -2178,7 +2187,7 @@ if (!/[?&]record\b/.test(location.search)) setInterval(() => {
   const f = liveFresh(); if (f !== LIVE.wasFresh) { LIVE.wasFresh = f; renderLivePanel(); updateUi(); }   // veri bayatlayınca simülasyona dön
   renderLiveStatus();
 }, 1000);
-// Panel çubuğundaki sıcaklık kontrolü
+// Panel bölümündeki sıcaklık kontrolü
 $("#angBar").addEventListener("click", (e) => { const b = e.target.closest("button[data-dt]"); if (b) setTemp(Math.round(S.Tp) + +b.dataset.dt); });
 $("#tBarRng").addEventListener("input", (e) => setTemp(e.target.value));
 $("#tAuto").addEventListener("change", (e) => { S.autoT = e.target.checked; updateTempUi(); updateWsWarn(); });
@@ -2735,10 +2744,11 @@ const D = {
       <text x="${x + 36}" y="${y + 23}" class="ls-t" style="font-weight:700">${t1}</text>${t2 ? `<text x="${x + 14}" y="${y + 44}" class="ls-t" style="fill:var(--muted)">${t2}</text>` : ""}`;
     let g = `<rect x="4" y="4" width="632" height="30" rx="6" fill="var(--band)"/><text x="14" y="24" style="font:600 13px var(--font-display);fill:#fff">☰ ${L("Menü: dil ve tema", "Menu: language and theme")}</text>
       <text x="624" y="24" text-anchor="end" style="font:500 11px var(--font-body);fill:#fff">❓ ${L("Nasıl kullanılır?", "How to use")} · ▶ ${L("Tanıtım videosu", "Intro video")}</text>`;
-    g += box(4, 44, 400, 170, "1", L("Deney rafı (sahne)", "Test rig (scene)"), L("Cihazlar canlı çalışır; ölçü aletlerini okuyun", "Devices run live; read the meters"), "var(--sun)");
-    g += box(414, 44, 222, 170, "2", L("Kontrol paneli", "Control panel"), L("ışık · zaman · yük · kronometre", "light · time · load · stopwatch"), "var(--accent)");
-    g += box(4, 224, 632, 54, "3", L("Enerji zinciri: her aşamanın anlık değeri", "Energy chain: live value of each stage"), "", "var(--h2)");
-    g += box(4, 288, 632, 70, "4", L("Sekmeler", "Tabs"), L("dersler · grafikler · ölçüm tablosu · verim · föy ve quiz · notlar", "lessons · charts · data table · efficiency · worksheet and quiz · notes"), "var(--ok)");
+    g += box(4, 44, 400, 120, "1", L("Deney rafı (sahne)", "Test rig (scene)"), L("Cihazlar canlı çalışır; ölçü aletlerini okuyun", "Devices run live; read the meters"), "var(--sun)");
+    g += box(4, 172, 400, 42, "2", L("Zaman ve kronometre", "Time and stopwatch"), "", "var(--o2)");
+    g += box(414, 44, 222, 170, "3", L("Cihaz ayarları", "Device settings"), L("ışık · panel · yakıt hücresi", "light · panel · fuel cell"), "var(--accent)");
+    g += box(4, 224, 632, 54, "4", L("Enerji zinciri: her aşamanın anlık değeri", "Energy chain: live value of each stage"), "", "var(--h2)");
+    g += box(4, 288, 632, 70, "5", L("Sekmeler", "Tabs"), L("dersler · grafikler · ölçüm tablosu · verim · föy ve quiz · notlar", "lessons · charts · data table · efficiency · worksheet and quiz · notes"), "var(--ok)");
     return svgWrap(640, 362, g);
   },
 };
@@ -2771,14 +2781,14 @@ const LESSONS = [
       <li><b>V<sub>oc</sub> (açık devre gerilimi):</b> hiçbir şey bağlı değilken uçlardaki gerilim. Akım sıfırdır. Tek bir silisyum hücre ≈ 0,5–0,6 V verir.</li>
       <li><b>MPP (en yüksek güç noktası):</b> U·I çarpımının en büyük olduğu nokta. Eğrinin "dirsek" kısmındadır.</li></ul>
       <p>Panel tek başına nerede çalışacağına karar vermez: <b>çalışma noktası</b>, panel eğrisinin bağlı cihazın eğrisini kestiği yerdir. Elektrolizör ≈ 2,4 V'un altında neredeyse hiç akım çekmez. Bu yüzden panelin V<sub>oc</sub> değeri bundan büyük olmalıdır. Hücreler seri bağlanınca gerilimleri toplanır: 4 hücre ≈ 2,3 V, 6 hücre ≈ 3,5 V.</p>
-      <p><b>Panel açısı:</b> Işık panele dik gelmezse aynı ışık demeti daha geniş bir yüzeye yayılır; panelin birim alanına düşen ışınım <b>G·cos θ</b> olur (θ, ışık ile panel yüzeyinin normali arasındaki açı). Ayrıca eğik gelen ışığın camdan yansıyan kısmı artar. Akım ışıkla orantılı olduğu için panel akımı ve dolayısıyla üretilen hidrojen azalır: 30°'de yaklaşık %14, 60°'de yarıdan fazla (%53). Sahnenin hemen altındaki <b>Panel açısı θ</b> çubuğundan deneyebilirsiniz. Gerçek güneş panellerinin güneşe dönük kurulmasının nedeni budur.</p>`,
+      <p><b>Panel açısı:</b> Işık panele dik gelmezse aynı ışık demeti daha geniş bir yüzeye yayılır; panelin birim alanına düşen ışınım <b>G·cos θ</b> olur (θ, ışık ile panel yüzeyinin normali arasındaki açı). Ayrıca eğik gelen ışığın camdan yansıyan kısmı artar. Akım ışıkla orantılı olduğu için panel akımı ve dolayısıyla üretilen hidrojen azalır: 30°'de yaklaşık %14, 60°'de yarıdan fazla (%53). Sağdaki <b>Panel</b> bölümündeki <b>açı</b> ayarından deneyebilirsiniz. Gerçek güneş panellerinin güneşe dönük kurulmasının nedeni budur.</p>`,
       `<p>A solar cell is a semiconductor junction (p–n junction). Light frees electrons, the junction's electric field pushes them one way and a current flows through the outside circuit. <b>Double the light and the current roughly doubles.</b></p>
       <p>A panel is described by its <b>I–V curve</b>. Three points matter:</p>
       <ul><li><b>I<sub>sc</sub> (short-circuit current):</b> the current with the terminals shorted. Voltage is zero.</li>
       <li><b>V<sub>oc</sub> (open-circuit voltage):</b> the voltage with nothing connected. Current is zero. One silicon cell gives ≈ 0.5–0.6 V.</li>
       <li><b>MPP (maximum power point):</b> where U·I is largest, at the "knee" of the curve.</li></ul>
       <p>The panel does not choose where it works on its own: the <b>operating point</b> is where the panel curve crosses the curve of what it drives. The electrolyzer draws almost no current below ≈ 2.4 V, so the panel's V<sub>oc</sub> must be higher than that. Cells in series add their voltages: 4 cells ≈ 2.3 V, 6 cells ≈ 3.5 V.</p>
-      <p><b>Panel angle:</b> when light does not hit the panel square on, the same beam spreads over a larger surface, so the irradiance per unit area of the panel becomes <b>G·cos θ</b> (θ is the angle between the light and the panel's surface normal). More of the slanted light is also reflected by the glass. Since current is proportional to light, the panel current, and with it the hydrogen produced, falls: by about 14% at 30° and by more than half (53%) at 60°. Try it with the <b>Panel angle θ</b> bar right below the scene. This is why real solar panels are installed facing the sun.</p>`),
+      <p><b>Panel angle:</b> when light does not hit the panel square on, the same beam spreads over a larger surface, so the irradiance per unit area of the panel becomes <b>G·cos θ</b> (θ is the angle between the light and the panel's surface normal). More of the slanted light is also reflected by the glass. Since current is proportional to light, the panel current, and with it the hydrogen produced, falls: by about 14% at 30° and by more than half (53%) at 60°. Try it with the <b>angle</b> setting in the <b>Panel</b> section on the right. This is why real solar panels are installed facing the sun.</p>`),
     d: () => D.pv(),
     e: () => { const Im = solveOp(iphAt(NLV, PV), 1, PV), Ir = solveOp(iphAt(NLV, PVR), 1, PVR);
       return L(`En yüksek ışıkta (≈ 914 W/m²) 6 hücreli panel elektrolizörü ${n2(Im)} A ile sürer. Üreticinin 4 hücreli paneli (V<sub>oc</sub> 2,3 V) ise aynı ışıkta yalnızca ${n2(Ir)} A verebilir, çünkü çalışma noktası kendi V<sub>oc</sub> değerine çok yakındır.`,
@@ -2901,7 +2911,7 @@ LESSONS.unshift({ ic: "🚀", guide: true, t: () => L("Başlarken: sayfa nasıl 
     <p><b>İlk deneyiniz, adım adım:</b></p>
     <ol class="ls-steps">
       <li><span><b>Işığı açın.</b> Kontrol panelindeki <b>Artır</b> düğmesiyle ışık kademesini yükseltin (klavyede + / − tuşları da olur). Her kademe, laboratuvardaki bir ölçüm grubuna karşılık gelir.</span>${showBtn("#pnlLight")}</li>
-      <li><span><b>Paneli deneyin (isteğe bağlı).</b> Sahnenin altındaki <b>Panel</b> çubuğunda panel tipini seçin, paneli ısıtın ya da soğutun ve lambaya göre döndürün. Açı ya da sıcaklık arttıkça üretilen hidrojen azalır. Laboratuvar ölçümleri 0° ve 25 °C'de alındı.</span>${showBtn("#angBar")}</li>
+      <li><span><b>Paneli deneyin (isteğe bağlı).</b> Sağdaki <b>Panel</b> bölümünde panel tipini seçin, paneli ısıtın ya da soğutun ve lambaya göre döndürün. Açı ya da sıcaklık arttıkça üretilen hidrojen azalır. Laboratuvar ölçümleri 0° ve 25 °C'de alındı.</span>${showBtn("#angBar")}</li>
       <li><span><b>Sahneyi izleyin.</b> Panel elektrik üretir, elektrolizörde kabarcıklar çıkar, silindirlerde gaz birikir. Ölçü aletlerinden gerilimi (V) ve akımı (A) okuyun.</span>${showBtn(".stage")}</li>
       <li><span><b>Zamanı hızlandırın.</b> Gerçek deney 20 dakika sürer. Beklememek için <b>60×</b> seçin: 20 dakika 20 saniyede geçer.</span>${showBtn("#pnlTime")}</li>
       <li><span><b>Ölçüm alın.</b> Kronometrede <b>Başlat</b>'a basın. 20 dakika dolunca ölçüm kendiliğinden durur ve <b>Ölçüm tablosu</b>na eklenir; laboratuvarda yaptığınızın aynısı.</span>${showBtn("#pnlSw")}</li>
@@ -2914,7 +2924,7 @@ LESSONS.unshift({ ic: "🚀", guide: true, t: () => L("Başlarken: sayfa nasıl 
     <p><b>Your first experiment, step by step:</b></p>
     <ol class="ls-steps">
       <li><span><b>Turn on the light.</b> Raise the light level with the <b>Increase</b> button on the control panel (the + / − keys also work). Each level matches one measurement group from the lab.</span>${showBtn("#pnlLight")}</li>
-      <li><span><b>Try the panel (optional).</b> In the <b>Panel</b> bar below the scene, choose the panel type, heat or cool the panel and turn it away from the lamp. A larger angle or a higher temperature means less hydrogen. The lab measurements were taken at 0° and 25 °C.</span>${showBtn("#angBar")}</li>
+      <li><span><b>Try the panel (optional).</b> In the <b>Panel</b> section on the right, choose the panel type, heat or cool the panel and turn it away from the lamp. A larger angle or a higher temperature means less hydrogen. The lab measurements were taken at 0° and 25 °C.</span>${showBtn("#angBar")}</li>
       <li><span><b>Watch the scene.</b> The panel makes electricity, bubbles rise in the electrolyzer and gas collects in the cylinders. Read the voltage (V) and current (A) on the meters.</span>${showBtn(".stage")}</li>
       <li><span><b>Speed up time.</b> The real experiment takes 20 minutes. To avoid waiting, choose <b>60×</b>: 20 minutes pass in 20 seconds.</span>${showBtn("#pnlTime")}</li>
       <li><span><b>Take a measurement.</b> Press <b>Start</b> on the stopwatch. After 20 minutes it stops by itself and the result is added to the <b>Measurements</b> tab, just like in the lab.</span>${showBtn("#pnlSw")}</li>
