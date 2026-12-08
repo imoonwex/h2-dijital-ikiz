@@ -167,6 +167,34 @@
     },
     "durum": "önceki seri: akım ölçülmedi (I = U/R); aynı akımda 01.12.2026 serisinden 30–70 mV düşük. Model artık 01.12.2026 serisine dayanıyor."
   },
+  "pv_panel_olcum": {
+    "tarih": "08.12.2026",
+    "aciklama": "Setin PV paneli (4 seri sütun × 4 paralel parça = elektriksel olarak 4 hücre) LP3-2 halojen spot (1,5 kW, AC 220–230 V) altında, spotun en yüksek kademesinde. I–V: INA219 (0x40, gerilim = bus + shunt, 10 okuma ortalaması), yük 377 yük modülü (açık → 100 … 0,3 Ω). Kısa devre akımı: multimetrenin 10A soketi doğrudan panel uçlarına. Sıcaklık: panelin arkasında 2 × DS18B20 (ortalama). Işık: lüksmetre, 5 nokta. Düşük kademeler kullanılmadı: kısılan halojenin ışığı kızılötesine kayıyor, lüksmetre ≈ 337 W/m² gösterirken panel ≈ 10 mA verdi.",
+    "hucreli_yuzey_cm": [15.5, 17],
+    "isik_W_m2": { "sol_ust": 724.5, "sag_ust": 630, "orta": 770.7, "sol_alt": 681.2, "sag_alt": 640.1, "ortalama": 689.3 },
+    "Isc_A": 1.199,
+    "sutunlar": ["R_ohm", "U_V", "I_A", "P_W", "T_arka_C"],
+    "olcumler": [
+      ["open", 2.063, 0, 0, 34.0],
+      [100, 2.026, 0.0192, 0.0388, 35.1],
+      [50, 1.993, 0.0402, 0.0802, 35.8],
+      [20, 1.928, 0.0888, 0.1713, 36.5],
+      [10, 1.834, 0.1605, 0.2944, 37.2],
+      [5, 1.677, 0.2860, 0.4795, 37.8],
+      [3, 1.580, 0.3574, 0.5648, 38.2],
+      [2, 1.455, 0.4440, 0.6459, 38.8],
+      [1, 1.228, 0.5929, 0.7279, 39.4],
+      [0.5, 1.051, 0.7004, 0.7363, 40.0],
+      [0.3, 0.995, 0.7363, 0.7325, 40.4],
+      ["kisa_devre", 0, 1.199, 0, null]
+    ],
+    "model": {
+      "denklem": "I = Iph − I0·(exp((U + I·Rs)/a) − 1) − (U + I·Rs)/Rsh, a = n·Ns·kT/q; sıcaklık bağımlılığı index.html pvAt()",
+      "Ns": 4, "n": 1.7, "Iph_1000_A": 2.782, "I0_25C_A": 2.802e-6, "Rs_ohm": 0.942, "Rsh_ohm": 1.551,
+      "RMSE_mA": 2.4,
+      "not": "Rs ve Rsh eşdeğer devre değerleri; spotun düzgün olmayan ışığında sütunlar arası akım uyuşmazlığını ve bağlantı dirençlerini de içerir. 1000 W/m², 25 °C'de model: Voc ≈ 2,28 V, Isc ≈ 1,71 A, Pmpp ≈ 1,15 W."
+    }
+  },
   "uretici": {
     "kaynak": "Heliocentris Dr FuelCell Professional veri sayfası (Professional_EN_1101)",
     "pv": {
