@@ -9,7 +9,8 @@
   Gösterir: SSD1306 0,96" OLED (0x3C) – üst 16 piksel sarı (durum), alt kısım mavi (ölçümler)
   Sürer:  D4184 MOSFET modülüyle fan (PWM en çok %55: setin fanı 3 V, besleme 5 V)
   Gönderir: her 5 s'de bir JSON telemetri (MQTT, TLS) → dijital ikiz ve bulut
-  Alır:   fan komutu: "auto" | "on" | "off" | 0–100 (yüzde, en çok FAN_MAX_PCT)
+  Fan:    yalnızca yerel: sıcaklığa göre otomatik, ya da Seri Monitör'den "auto" | "on" | "off" | 0–100.
+          İkiz/buluttan fan komutu ALINMAZ (kullanıcı istemedi).
 
   Pinler: GPIO21 SDA, GPIO22 SCL, GPIO4 DS18B20, GPIO27 MOSFET PWM. Modüller 3V3'ten, bütün GND'ler ortak.
 
@@ -160,12 +161,6 @@ void handleFanCmd(String s) {
   tPublish = 0;                                          // yeni durumu hemen yayınla
 }
 
-void onMqtt(char* topic, byte* payload, unsigned int len) {
-  String s; s.reserve(len);
-  for (unsigned int k = 0; k < len; k++) s += (char)payload[k];
-  if (String(topic) == TOPIC_CMD) handleFanCmd(s);
-}
-
 // ---------------- bağlantı (bloklamadan yeniden dener) ----------------
 void ensureWifi() {
   static bool wasUp = false;
@@ -196,8 +191,7 @@ void ensureMqtt() {
   String id = "h2ikiz-esp32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
   Serial.printf("[mqtt] %s:%d baglaniliyor...\n", MQTT_HOST, MQTT_PORT);
   if (mqtt.connect(id.c_str(), MQTT_USER, MQTT_PASS)) {
-    mqtt.subscribe(TOPIC_CMD);
-    Serial.println("[mqtt] baglandi, komut konusuna abone olundu");
+    Serial.println("[mqtt] baglandi");
   } else {
     Serial.printf("[mqtt] basarisiz, durum %d\n", mqtt.state());
   }
@@ -297,7 +291,6 @@ void setup() {
   // net.setCACert(...) ile sunucunun kök sertifikası verilebilir.
   net.setInsecure();
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
-  mqtt.setCallback(onMqtt);
   mqtt.setBufferSize(512);
   mqtt.setKeepAlive(30);
   Serial.println("Seri komutlar: auto | on | off | 0-100 (fan) | tara (DS18B20 pinini bul)");

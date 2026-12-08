@@ -14,4 +14,3 @@
 
 // Konular (Adafruit IO'da "kullanici/feeds/feed-adi" biçimindedir)
 #define TOPIC_TELE MQTT_USER "/feeds/h2-olcum"   // ESP32 → ikiz: ölçümler (JSON)
-#define TOPIC_CMD  MQTT_USER "/feeds/h2-fan"     // ikiz → ESP32: fan komutu (auto | on | off | 0–100)

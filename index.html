@@ -1329,7 +1329,10 @@ function step(dt) {
   S.vH2 = Math.min(TANK, Math.max(0, S.vH2));
   S.vO2 = Math.min(TANK, Math.max(0, S.vO2 + prod / 2 - S.cons / 2 * dt / 60));
 
-  const target = S.load === "motor" && S.fcV > 0.3 ? (S.fcV - 0.3) * 1500 : 0;
+  // pervane: yük motor ve gerilim 0,3 V'un üstündeyse döner. Simülasyonda H₂ kesilince gerilim kendiliğinden düşer;
+  // canlı ölçümde gerilim ESP32'den geldiği için gaz durumu (S.fcS: vana kapalı / depo boş → 0'a iner) ayrıca çarpılır.
+  const gasF = LV && LV.fc_i != null ? S.fcS : 1;
+  const target = S.load === "motor" && S.fcV > 0.3 && gasF > 0.05 ? (S.fcV - 0.3) * 1500 * gasF : 0;
   S.rpm += (target - S.rpm) * (1 - Math.exp(-dt / 0.8));
   S.t += dt;
 
@@ -2015,10 +2018,10 @@ function updateCalc(force) {
    ŞİFRE KODDA YOK: kullanıcı adı ve anahtar yalnızca bağlanan kişinin tarayıcısında girilir; anahtar ancak
    "bu tarayıcıda hatırla" seçilirse localStorage'a yazılır.
    "Ölçümleri kullan" açıkken ve son mesaj 20 s'den yeniyse step() PV ve yakıt hücresi için ölçülen değerleri kullanır;
-   H₂ üretimi ölçülen akımdan h2Rate() ile hesaplanır. Fan komutu ayrı konuya yazılır: "auto" | "on" | "off". */
+   H₂ üretimi ölçülen akımdan h2Rate() ile hesaplanır. İkiz fana komut göndermez (kullanıcı istemedi); fan ESP32'de yerel çalışır. */
 const LIVE_STALE = 20000;
 const LIVE = { client: null, state: "off", msg: "", data: null, at: 0, use: true, lastWarn: [] };
-const LIVE_DEF = { url: "wss://io.adafruit.com:443/mqtt/", user: "", key: "", tele: "{user}/feeds/h2-olcum", cmd: "{user}/feeds/h2-fan", remember: false, fcCells: "1" };
+const LIVE_DEF = { url: "wss://io.adafruit.com:443/mqtt/", user: "", key: "", tele: "{user}/feeds/h2-olcum", remember: false, fcCells: "1" };
 let liveCfg = { ...LIVE_DEF };
 try { const c = JSON.parse(localStorage.getItem("h2twin-live") || "null"); if (c) liveCfg = { ...LIVE_DEF, ...c }; } catch (e) {}
 const liveTopic = (tpl) => String(tpl).split("{user}").join(liveCfg.user);
@@ -2034,7 +2037,7 @@ const LIVE_TXT = {
     intro: "ESP32'deki INA219 ve DS18B20 ölçümleri MQTT üzerinden buraya gelir. Bağlanınca PV ve yakıt hücresinin gerilim ve akımı simülasyon yerine ölçümden alınır; H₂ üretimi ölçülen akımdan modelle hesaplanır.",
     url: "Sunucu (WebSocket)", user: "Kullanıcı adı", key: "Anahtar / şifre (Adafruit IO Key)", tele: "Ölçüm konusu", cmd: "Fan komut konusu",
     rem: "Bu tarayıcıda hatırla (anahtar yalnızca bu bilgisayarda saklanır)", conn: "Bağlan", disc: "Bağlantıyı kes",
-    sec: "🔒 Şifreler sayfanın koduna yazılmaz ve GitHub'a gitmez; yalnızca sizin tarayıcınızda kalır. Anahtarı kimseyle paylaşmayın: anahtarı olan biri fanı da kontrol edebilir.",
+    sec: "🔒 Şifreler sayfanın koduna yazılmaz ve GitHub'a gitmez; yalnızca sizin tarayıcınızda kalır. Anahtarı kimseyle paylaşmayın.",
     cloud: "Bulutta saklanan ölçümler", guide: "ESP32 kurulum rehberi", needCreds: "Kullanıcı adı ve anahtar gerekli.", libFail: "MQTT kitaplığı yüklenemedi (internet bağlantısını kontrol edin).",
     st: { off: "Bağlı değil", wait: "Bağlanıyor…", on: "Bağlı, ölçüm bekleniyor…", data: "Bağlı, ölçüm geliyor", stale: "Bağlı, ama 20 s'dir ölçüm gelmedi", err: "Hata" },
     ago: (s) => `${s} s önce`, none: "henüz ölçüm yok", pv: "PV", fc: "Yakıt h.", temp: "Sıcaklık", tfc: "yakıt h.", tel: "elektrolizör",
@@ -2046,7 +2049,7 @@ const LIVE_TXT = {
     intro: "The ESP32's INA219 and DS18B20 readings arrive here over MQTT. Once connected, the PV and fuel cell voltage and current come from the measurements instead of the simulation; H₂ production is worked out by the model from the measured current.",
     url: "Server (WebSocket)", user: "User name", key: "Key / password (Adafruit IO Key)", tele: "Measurement topic", cmd: "Fan command topic",
     rem: "Remember in this browser (the key is stored only on this computer)", conn: "Connect", disc: "Disconnect",
-    sec: "🔒 Passwords are not written into the page's code and never go to GitHub; they stay in your browser only. Do not share the key: anyone with it can also control the fan.",
+    sec: "🔒 Passwords are not written into the page's code and never go to GitHub; they stay in your browser only. Do not share the key.",
     cloud: "Measurements stored in the cloud", guide: "ESP32 setup guide", needCreds: "User name and key are required.", libFail: "Could not load the MQTT library (check the internet connection).",
     st: { off: "Not connected", wait: "Connecting…", on: "Connected, waiting for data…", data: "Connected, data arriving", stale: "Connected, but no data for 20 s", err: "Error" },
     ago: (s) => `${s} s ago`, none: "no data yet", pv: "PV", fc: "Fuel cell", temp: "Temperature", tfc: "fuel cell", tel: "electrolyzer",
@@ -2105,10 +2108,6 @@ function onLiveMsg(text) {
   LIVE.lastWarn = LIVE.data.warn;
   renderLiveStatus(); renderLivePanel();
 }
-function liveFan(cmd) {
-  if (!LIVE.client || LIVE.state !== "on") return;
-  LIVE.client.publish(liveTopic(liveCfg.cmd), cmd); toast(LT().fanSent(cmd));
-}
 // durum: başlıktaki nokta, sahne etiketi, penceredeki yazı
 function liveStateKey() { return LIVE.state === "on" ? (LIVE.data ? (liveFresh() ? "data" : "stale") : "on") : LIVE.state; }
 function renderLiveStatus() {
@@ -2136,14 +2135,12 @@ function renderLivePanel() {
       const k = a < 30 ? "ok" : a < 80 ? "warn" : "bad";
       return `<div class="live-cmp ${k}">${T.model(num(Um, 3), num(Im * 1000, 1))} · ${T.diff} <b>${df > 0 ? "+" : ""}${num(df, 0)} mV</b> <span>(${k === "ok" ? T.cmpOk : k === "warn" ? T.cmpWarn : T.cmpBad})</span></div>`; })() : ""}
     <div class="lvl-info"><span>${T.temp} ${T.tfc} <b>${f(d && d.t_fc, 1)} °C</b></span><span>${T.tel} <b>${f(d && d.t_el, 1)} °C</b></span>${d && d.rssi != null ? `<span>${T.rssi} <b>${d.rssi} dBm</b></span>` : ""}</div>
-    <div class="field"><span>${T.fan}: <b>${d ? (d.fan ? `${T.fanOn} %${d.fan_pct ?? ""}` : T.fanOff) : "–"}</b>${d && d.fan_mode ? ` (${T.modes[d.fan_mode] || d.fan_mode})` : ""}</span>
-      <div class="seg" style="flex:none">${[["auto", T.fAuto], ["on", T.fOn], ["off", T.fOff]].map(([c, l]) => `<button type="button" data-fan="${c}" class="${d && d.fan_mode === c ? "on" : ""}" ${LIVE.state === "on" ? "" : "disabled"}>${l}</button>`).join("")}</div></div>
     ${d && d.warn.length ? `<ul class="live-warn">${d.warn.map((w) => `<li>⚠️ ${warnTxt(w)}</li>`).join("")}</ul>` : `<p class="hint" style="margin:0">${d ? T.noWarn : ""}</p>`}`;
 }
 function readLiveForm() {
   const v = (id) => { const e = $("#" + id); return e ? e.value.trim() : ""; };
   if (!$("#lvUrl")) return;
-  liveCfg = { url: v("lvUrl") || LIVE_DEF.url, user: v("lvUser"), key: $("#lvKey").value, tele: v("lvTele") || LIVE_DEF.tele, cmd: v("lvCmd") || LIVE_DEF.cmd, remember: $("#lvRem").checked, fcCells: liveCfg.fcCells || "1" };
+  liveCfg = { url: v("lvUrl") || LIVE_DEF.url, user: v("lvUser"), key: $("#lvKey").value, tele: v("lvTele") || LIVE_DEF.tele, remember: $("#lvRem").checked, fcCells: liveCfg.fcCells || "1" };
 }
 function renderLiveDlg() {
   const T = LT(), esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -2155,7 +2152,6 @@ function renderLiveDlg() {
       <label>${T.user}<input type="text" id="lvUser" value="${esc(liveCfg.user)}" autocomplete="username" spellcheck="false"></label>
       <label>${T.key}<input type="password" id="lvKey" value="${esc(liveCfg.key)}" autocomplete="current-password"></label>
       <label>${T.tele}<input type="text" id="lvTele" value="${esc(liveCfg.tele)}" spellcheck="false"></label>
-      <label>${T.cmd}<input type="text" id="lvCmd" value="${esc(liveCfg.cmd)}" spellcheck="false"></label>
     </div>
     <label class="chk"><input type="checkbox" id="lvRem" ${liveCfg.remember ? "checked" : ""}> <span>${T.rem}</span></label>
     <div class="row"><button class="btn primary" type="button" id="lvConn">${T.conn}</button><button class="btn" type="button" id="lvDisc">${T.disc}</button><span class="live-stat" id="lvStat"></span></div>
@@ -2174,7 +2170,6 @@ $("#pnlLive").addEventListener("change", (e) => {
   if (e.target.id === "liveUse") { LIVE.use = e.target.checked; renderLiveStatus(); updateUi(); }
   else if (e.target.id === "liveCells") { liveCfg.fcCells = e.target.value; saveLiveCfg(); renderLivePanel(); updateUi(); }
 });
-$("#pnlLive").addEventListener("click", (e) => { const b = e.target.closest("button[data-fan]"); if (b) liveFan(b.dataset.fan); });
 // her saniye: "x s önce" yazısı ve veri bayatladıysa simülasyona dönüş
 if (!/[?&]record\b/.test(location.search)) setInterval(() => {
   if (LIVE.state === "off" && !LIVE.data) return;

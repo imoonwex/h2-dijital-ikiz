@@ -1,11 +1,10 @@
 # ESP32 ölçüm düğümü → dijital ikiz (MQTT)
 
-ESP32, INA219'lardan gerilim, akım ve gücü (10 okumanın ortalaması), iki DS18B20'den sıcaklığı okur. **Şu an tek INA219 yakıt hücresinde (0x40)**; PV hattı ikizde simülasyonda kalır. OLED'de gösterir, fanı sürer ve her 5 saniyede bir ölçümleri **MQTT** ile buluta gönderir. Dijital ikiz (üst menüde **📡 Canlı**) aynı yere bağlanır, ölçümleri canlı gösterir ve fana komut gönderir.
+ESP32, INA219'lardan gerilim, akım ve gücü (10 okumanın ortalaması), iki DS18B20'den sıcaklığı okur. **Şu an tek INA219 yakıt hücresinde (0x40)**; PV hattı ikizde simülasyonda kalır. OLED'de gösterir, fanı sürer ve her 5 saniyede bir ölçümleri **MQTT** ile buluta gönderir. Dijital ikiz (üst menüde **📡 Canlı**) aynı yere bağlanır, ölçümleri canlı gösterir. Fan yalnızca ESP32'de yerel çalışır (sıcaklığa göre otomatik ya da Seri Monitör'den); ikiz fana komut göndermez.
 
 ```
 ESP32 ──MQTT (TLS 8883)──▶ Adafruit IO ◀──MQTT (WebSocket 443)── Dijital ikiz (tarayıcı)
          h2-olcum  (ölçüm, JSON)  ─────────────────▶
-         h2-fan    (fan komutu)   ◀─────────────────
                   └─ ölçümler 30 gün saklanır (Adafruit IO, ücretsiz plan)
 ```
 
@@ -34,7 +33,7 @@ PV INA219'u eklerken: panel + → Vin+, Vin− → elektrolizör +, panelin − 
 ## 1. Adafruit IO hesabı (bulut)
 
 1. <https://io.adafruit.com> adresinde ücretsiz hesap açın.
-2. **Feeds → New Feed** ile iki feed oluşturun: `h2-olcum` ve `h2-fan`. ESP32 ilk mesajı gönderdiğinde feed kendiliğinden de oluşabilir.
+2. **Feeds → New Feed** ile bir feed oluşturun: `h2-olcum`. ESP32 ilk mesajı gönderdiğinde feed kendiliğinden de oluşabilir.
 3. Sağ üstteki **🔑 (Key)** simgesine basın. **Username** ve **Active Key** değerlerini not edin. Bu anahtar şifre gibidir; kimseyle paylaşmayın, hiçbir dosyaya yazıp GitHub'a göndermeyin.
 
 Ücretsiz plan: dakikada en çok 30 mesaj (ESP32 5 s'de bir = dakikada 12), 10 feed, veriler 30 gün saklanır. Feed sayfasından grafik görülebilir ve CSV indirilebilir.
@@ -74,7 +73,6 @@ PV INA219'u eklerken: panel + → Vin+, Vin− → elektrolizör +, panelin − 
 2. **Kullanıcı adı** ve **Anahtar** alanlarına Adafruit IO bilgilerinizi girin. Sunucu ve konular varsayılan olarak doğrudur.
 3. **Bağlan**'a basın. Birkaç saniye içinde başlıktaki nokta yeşile döner ve sağ konsolda **📡 Canlı ölçüm** paneli belirir.
 4. "Simülasyon yerine ölçümleri kullan" açıkken PV ve yakıt hücresinin gerilim ve akımı ölçümden gelir, H₂ üretimi ölçülen akımdan modelle hesaplanır. Sahnede "📡 Gerçek ölçüm kullanılıyor" yazar. 20 s ölçüm gelmezse ikiz kendiliğinden simülasyona döner.
-5. Paneldeki **Oto / Aç / Kapat** düğmeleri fana komut gönderir; ESP32 birkaç saniye içinde uygular ve yeni durumu yayınlar.
 
 ## Gönderilen veri (JSON)
 
