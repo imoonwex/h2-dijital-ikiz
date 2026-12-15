@@ -926,7 +926,7 @@ footer.wrap { padding-block: 0 28px; color: var(--muted); font-size: .8rem; }
       <div class="subpanel" data-sp="pv" hidden>
       <div class="calc"><div id="calcPV"></div><div id="calcT"></div></div>
       <h3 style="margin-top:18px" data-i18n="cmpH">PV paneli karşılaştırması: model paneli ve üretici paneli</h3>
-      <p class="hint" data-i18n="cmpP">Her kademede, ısınmış elektrolizöre bağlanınca panelin verdiği akım ve 20 dakikada üretilen H₂. Setin panelinin V<sub>oc</sub> değeri (ölçüldü, ≈ 2,2 V), elektrolizörün çalışma gerilimine (≈2,4 V) yetmez.</p>
+      <p class="hint" data-i18n="cmpP">Her kademede, ısınmış elektrolizöre bağlanınca panelin verdiği akım ve 20 dakikada üretilen H₂. Setin panelinin V<sub>oc</sub> değeri (ölçüldü, ≈ 2,2 V), elektrolizörün 0,5 A ve üstündeki çalışma gerilimine (≈ 2,4 V) yetmez; panel yalnızca küçük akım verebilir.</p>
       <div class="tbl-wrap" style="margin-top:8px"><table>
         <thead><tr><th rowspan="2" data-i18n="thLvl">Kademe</th><th rowspan="2">G (W/m²)</th><th colspan="4" data-i18n="pvM">Model paneli (6 hücre)</th><th colspan="4" data-i18n="pvR">Üretici paneli (4 hücre)</th></tr>
         <tr><th>I (A)</th><th>V (V)</th><th>P (W)</th><th data-i18n="th20">20 dk H₂ (mL)</th><th>I (A)</th><th>V (V)</th><th>P (W)</th><th data-i18n="th20">20 dk H₂ (mL)</th></tr></thead>
@@ -1011,9 +1011,9 @@ const I18N = {
     pvMs: "Model (6 hücre)", pvRs: "Üretici (4 hücre)", pvM: "Model paneli (6 hücre)", pvR: "Üretici paneli (4 hücre)", pvCmp: "Grafikte diğer paneli de göster",
     pvLblM: "Güneş paneli (model, 6 hücre)", pvLblR: "Güneş paneli (üretici, 4 hücre)",
     dsPVm: "Model paneli I–V", dsPVr: "Üretici paneli I–V", dsPVo: "Diğer panel", dsOPo: "Diğer panelin noktası",
-    pvRToast: "Üretici paneli (ölçüldü): Voc ≈ 2,2 V, elektrolizörün ≈2,4 V'luk çalışma gerilimine yetmiyor; H₂ üretimi çok düşük.",
+    pvRToast: "Üretici paneli (ölçüldü): Voc ≈ 2,2 V. Elektrolizörü yalnızca küçük akımla (≈ 0,2–0,3 A) sürebilir; laboratuvardaki 0,5–2 A için ≈ 2,4 V gerekir.",
     cmpH: "PV paneli karşılaştırması: model paneli ve üretici paneli",
-    cmpP: "Her kademede, ısınmış elektrolizöre bağlanınca panelin verdiği akım ve 20 dakikada üretilen H₂. Değerler seçili panel açısına göre hesaplanır (0°'de laboratuvar konumu). Setin panelinin Voc değeri (ölçüldü, ≈ 2,2 V), elektrolizörün çalışma gerilimine (≈2,4 V) yetmez.",
+    cmpP: "Her kademede, ısınmış elektrolizöre bağlanınca panelin verdiği akım ve 20 dakikada üretilen H₂. Değerler seçili panel açısına göre hesaplanır (0°'de laboratuvar konumu). Setin panelinin Voc değeri (ölçüldü, ≈ 2,2 V), elektrolizörün 0,5 A ve üstündeki çalışma gerilimine (≈ 2,4 V) yetmez; panel yalnızca küçük akım verebilir.",
     loadH: "Yakıt hücresi ve yük", series: "Seri", parallel: "Paralel", loadSel: "Yük", rdV: "Gerilim", rdI: "Akım", rdP: "Güç",
     loadMotor: "Motor + pervane", loadOpen: "Açık devre (yük yok)", resLbl: "Direnç",
     ivPt: "Noktayı kaydet", ivSweep: "Otomatik tarama", ivClr: "Temizle",
@@ -1075,9 +1075,9 @@ const I18N = {
     pvMs: "Model (6 cells)", pvRs: "Maker (4 cells)", pvM: "Model panel (6 cells)", pvR: "Manufacturer panel (4 cells)", pvCmp: "Also show the other panel in the chart",
     pvLblM: "Solar panel (model, 6 cells)", pvLblR: "Solar panel (manufacturer, 4 cells)",
     dsPVm: "Model panel I–V", dsPVr: "Manufacturer panel I–V", dsPVo: "Other panel", dsOPo: "Other panel's point",
-    pvRToast: "Manufacturer panel (measured): Voc ≈ 2.2 V is not enough for the electrolyzer's ≈2.4 V operating voltage; H₂ output is very low.",
+    pvRToast: "Manufacturer panel (measured): Voc ≈ 2.2 V. It can drive the electrolyzer only with a small current (≈ 0.2–0.3 A); the lab's 0.5–2 A needs ≈ 2.4 V.",
     cmpH: "PV panel comparison: model panel and manufacturer panel",
-    cmpP: "At each level, the current the panel delivers into the warm electrolyzer and the H₂ produced in 20 minutes. Values follow the selected panel angle (0° is the lab position). The kit panel's Voc (measured, ≈ 2.2 V) is not enough for the electrolyzer's operating voltage (≈2.4 V).",
+    cmpP: "At each level, the current the panel delivers into the warm electrolyzer and the H₂ produced in 20 minutes. Values follow the selected panel angle (0° is the lab position). The kit panel's Voc (measured, ≈ 2.2 V) is not enough for the electrolyzer's operating voltage at 0.5 A and above (≈ 2.4 V); the panel can only deliver a small current.",
     loadH: "Fuel cell and load", series: "Series", parallel: "Parallel", loadSel: "Load", rdV: "Voltage", rdI: "Current", rdP: "Power",
     loadMotor: "Motor + propeller", loadOpen: "Open circuit (no load)", resLbl: "Resistor",
     ivPt: "Save point", ivSweep: "Auto sweep", ivClr: "Clear",
@@ -1120,9 +1120,9 @@ ${noteCards("tr", [
 ])}
 <h3>Bilmeniz gereken üç şey</h3>
 <ol class="nt-list">
-<li><b>Model neden 6 hücreli panel kullanıyor?</b> Üreticinin paneli en fazla ≈ 2,2 V veriyor (08.12.2026 ölçümü), sizin elektrolizörünüz ise ≈ 2,4 V'ta çalışıyor. Bu panelle en yüksek ışıkta bile yalnızca ≈ 0,06 A akar (20 dakikada ≈ 9 mL H₂, model tahmini). Ölçümlerinizi yeniden üretebilmek için daha yüksek gerilimli eşdeğer bir panel kullanıldı. İki paneli ışık panelinden değiştirip karşılaştırabilirsiniz.</li>
+<li><b>Model neden 6 hücreli panel kullanıyor?</b> Üreticinin paneli en fazla ≈ 2,2 V veriyor (08.12.2026 ölçümü); elektrolizörünüz ise ölçtüğünüz 0,5–2 A'de ≈ 2,4 V istiyor. Bu panel elektrolizörü yalnızca küçük akımla sürebilir: spot altında (689 W/m²) ≈ 0,18 A ölçüldü (20 dakikada ≈ 27 mL H₂), en yüksek ışıkta ikiz ≈ 0,27 A der. Ölçümlerinizi yeniden üretebilmek için daha yüksek gerilimli eşdeğer bir panel kullanıldı. İki paneli ışık panelinden değiştirip karşılaştırabilirsiniz.</li>
 <li><b>Bütün ölçümler Faraday sınırının altında.</b> İlk ölçümlerde altı grup (0,5 / 0,6 / 0,8 / 0,9 / 1,8 / 2,0 A) %100'ü aşıyordu; bu fiziksel olarak mümkün olmadığı için bu gruplar 26.11.2026'da yeniden ölçüldü. Yeni değerlerle 16 grubun Faraday verimi %89–99 arasında <span class="pill ok">tutarlı</span>. 1,8 ve 2,0 A'de ölçüm 10 dakika sürdü; 20 dakikalık değer iki katı alınarak bulundu. 2,0 A'de ölçülen hacim (276 mL) 1,9 A'dekinden (280 mL) biraz az; bu fark ölçüm belirsizliği içindedir. Simülasyon ölçümleri olduğu gibi kullanır.</li>
-<li><b>0,5 A'in altı tahmindir.</b> Bu akımlar ölçülmedi. Üretici paneliyle elde edilen düşük akımlardaki değerler modelin tahminidir.</li>
+<li><b>0,5 A'in altında H₂ hacmi ölçülmedi.</b> Bu akımlarda H₂ debisi en düşük ölçüm noktasından Faraday orantısıyla uzatılır. Elektrolizörün gerilimi ise 6–213 mA arasında 15.12.2026'da ölçüldü (⚡ Verim › Faraday).</li>
 </ol>
 <details class="nt-more"><summary>Formüller ve model ayrıntıları</summary>
 <ul>
@@ -1130,7 +1130,7 @@ ${noteCards("tr", [
 <li><b>PV (tek diyot):</b> I = I<sub>ph</sub> − I<sub>0</sub>(e<sup>V/(n·V<sub>t</sub>·N<sub>s</sub>)</sup> − 1). Model paneli N<sub>s</sub> = 6, n = 1,3; üretici paneli N<sub>s</sub> = 4, n = 1,7. Işık akımı ışınımla orantılı; veri sayfası lamba koşulu 1000 W/m² kabul edildi.</li>
 <li><b>Panel açısı θ:</b> I<sub>ph</sub>(θ) = I<sub>ph</sub>(0°) · cos θ · IAM(θ), IAM = 1 − 0,05·(1/cos θ − 1) (ASHRAE geliş açısı düzeltmesi, camdan yansıma). Laboratuvar ölçümleri 0°'de (panel lambaya dik) alınmış kabul edildi; bu yüzden 0°'de sonuçlar değişmez. Verimde panele düşen güç G·cos θ·A ile hesaplanır. Panel akımı 0,5 A'in altına inerse H₂ debisi en düşük ölçüm noktasından doğrusal olarak (Faraday orantısıyla) uzatılır.</li>
 <li><b>Işık kademesi:</b> kademe <i>n</i>'deki ışık akımı, ısınmış elektrolizörde grup <i>n</i>'nin akımını (0,5 + 0,1·(n−1) A) verecek şekilde seçildi.</li>
-<li><b>Elektrolizör:</b> H₂ debisi, 20 dakikalık ölçümlerin akıma göre doğrusal ara değerlemesi. Gerilim ≈ 1,89 V + 0,06·ln(1 + I/0,5 mA) + 0,05·I + soğukluk payı (≤ 0,4 V, ısınma zaman sabiti ≈ 200 s).</li>
+<li><b>Elektrolizör:</b> H₂ debisi, 20 dakikalık ölçümlerin akıma göre doğrusal ara değerlemesi. Gerilim: 0,25 A'in altında 15.12.2026 ölçümü, 1,293 V + 0,0152·ln(1 + I/1 µA) + 0,657·I (1,43 V @ 6 mA … 1,62 V @ 213 mA); 0,5 A'in üstünde laboratuvar grupları, ≈ 1,89 V + 0,06·ln(1 + I/0,5 mA) + 0,05·I (≈ 2,3–2,5 V); arası yumuşak geçiş. Üstüne soğukluk payı (≤ 0,4 V, ısınma zaman sabiti ≈ 200 s).</li>
 <li><b>Yakıt hücresi (ölçülen, varsayılan):</b> U<sub>hücre</sub> = min(0,833 V; 0,838 − 0,01506·ln(I / 1 mA) − 0,2755 Ω·I). 01.12.2026'da Hücre 1'de 100 → 0,3 Ω yüklerle ölçüldü (gerilim ve akım ölçü aletiyle), uyum RMSE ≈ 2,9 mV, geçerli aralık 7,7–279 mA; iki hücrenin aynı olduğu varsayılır. Önceki seri (26.11.2026, I = U/R) aynı akımda 30–70 mV düşüktü. <b>Veri sayfası seçeneği:</b> U<sub>hücre</sub> = 0,98 − 0,03·ln(1 + I/2 mA) − 0,175·I. Seri: U = 2·U<sub>hücre</sub>(I). Paralel: U = U<sub>hücre</sub>(I/2). H₂ tüketimi = hücre akımları toplamı/(2F·η<sub>F</sub>); η<sub>F</sub> henüz ölçülmedi, 1,0 varsayıldı.</li>
 <li><b>Yük:</b> direnç için I = U/R; motor için I = 20 mA + U/30 Ω, devir ≈ 1500 rpm/V (0,3 V üzeri), atalet 0,8 s. Çalışma noktası iki eğrinin kesişimidir.</li>
 </ul></details>
@@ -1151,9 +1151,9 @@ ${noteCards("en", [
 ])}
 <h3>Three things to know</h3>
 <ol class="nt-list">
-<li><b>Why does the model use a 6-cell panel?</b> The manufacturer's panel gives at most ≈ 2.2 V (measured 8 Dec 2026), but your electrolyzer runs at ≈ 2.4 V. Even at full light only ≈ 0.06 A flows (≈ 9 mL H₂ in 20 minutes, model estimate). To reproduce your measurements, a higher-voltage equivalent panel is used. You can switch between the two panels in the light panel and compare them.</li>
+<li><b>Why does the model use a 6-cell panel?</b> The manufacturer's panel gives at most ≈ 2.2 V (measured 8 Dec 2026), while your electrolyzer needs ≈ 2.4 V at the 0.5–2 A you measured. This panel can drive the electrolyzer only with a small current: under the spotlight (689 W/m²) ≈ 0.18 A was measured (≈ 27 mL H₂ in 20 minutes); at full light the twin gives ≈ 0.27 A. To reproduce your measurements, a higher-voltage equivalent panel is used. You can switch between the two panels in the light panel and compare them.</li>
 <li><b>All measurements are below the Faraday limit.</b> In the first measurements six groups (0.5 / 0.6 / 0.8 / 0.9 / 1.8 / 2.0 A) went above 100%; since that is physically impossible, these groups were measured again on 26.11.2026. With the new values the Faraday efficiency of all 16 groups is between 89% and 99% <span class="pill ok">consistent</span>. At 1.8 and 2.0 A the run lasted 10 minutes; the 20-minute value is twice that. The volume measured at 2.0 A (276 mL) is slightly below the one at 1.9 A (280 mL); the difference is within the measurement uncertainty. The simulation uses the measurements as they are.</li>
-<li><b>Below 0.5 A is an estimate.</b> These currents were not measured. Values at the low currents of the manufacturer panel are model estimates.</li>
+<li><b>Below 0.5 A the H₂ volume was not measured.</b> At these currents the H₂ flow is extended from the lowest measured point in proportion (Faraday). The electrolyzer voltage, however, was measured from 6 to 213 mA on 15 Dec 2026 (⚡ Efficiency › Faraday).</li>
 </ol>
 <details class="nt-more"><summary>Formulas and model details</summary>
 <ul>
@@ -1161,7 +1161,7 @@ ${noteCards("en", [
 <li><b>PV (single diode):</b> I = I<sub>ph</sub> − I<sub>0</sub>(e<sup>V/(n·V<sub>t</sub>·N<sub>s</sub>)</sup> − 1). Model panel N<sub>s</sub> = 6, n = 1.3; manufacturer panel N<sub>s</sub> = 4, n = 1.7. Light current is proportional to irradiance; the data-sheet lamp condition is taken as 1000 W/m².</li>
 <li><b>Panel angle θ:</b> I<sub>ph</sub>(θ) = I<sub>ph</sub>(0°) · cos θ · IAM(θ), IAM = 1 − 0.05·(1/cos θ − 1) (ASHRAE incidence-angle correction, reflection from the glass). The lab measurements are taken to be at 0° (panel facing the lamp), so results at 0° do not change. For efficiency the power on the panel is G·cos θ·A. If the panel current drops below 0.5 A, the H₂ rate is extended linearly from the lowest measured point (Faraday proportionality).</li>
 <li><b>Light level:</b> the light current at level <i>n</i> is chosen so the warm electrolyzer draws group <i>n</i>'s current (0.5 + 0.1·(n−1) A).</li>
-<li><b>Electrolyzer:</b> H₂ flow is a linear interpolation of the 20-minute measurements over current. Voltage ≈ 1.89 V + 0.06·ln(1 + I/0.5 mA) + 0.05·I + a cold-start term (≤ 0.4 V, warm-up time constant ≈ 200 s).</li>
+<li><b>Electrolyzer:</b> H₂ flow is a linear interpolation of the 20-minute measurements over current. Voltage: below 0.25 A the 15 Dec 2026 measurement, 1.293 V + 0.0152·ln(1 + I/1 µA) + 0.657·I (1.43 V @ 6 mA … 1.62 V @ 213 mA); above 0.5 A the lab groups, ≈ 1.89 V + 0.06·ln(1 + I/0.5 mA) + 0.05·I (≈ 2.3–2.5 V); a smooth blend in between. Plus a cold-start term (≤ 0.4 V, warm-up time constant ≈ 200 s).</li>
 <li><b>Fuel cell (measured, default):</b> U<sub>cell</sub> = min(0.833 V; 0.838 − 0.01506·ln(I / 1 mA) − 0.2755 Ω·I). Measured on 1 Dec 2026 on cell 1 with 100 → 0.3 Ω loads (voltage and current with meters), fit RMSE ≈ 2.9 mV, valid range 7.7–279 mA; both cells are assumed equal. The earlier series (26 Nov 2026, I = U/R) was 30–70 mV lower at the same current. <b>Data sheet option:</b> U<sub>cell</sub> = 0.98 − 0.03·ln(1 + I/2 mA) − 0.175·I. Series: U = 2·U<sub>cell</sub>(I). Parallel: U = U<sub>cell</sub>(I/2). H₂ use = sum of cell currents/(2F·η<sub>F</sub>); η<sub>F</sub> has not been measured yet, 1.0 is assumed.</li>
 <li><b>Load:</b> I = U/R for a resistor; for the motor I = 20 mA + U/30 Ω, speed ≈ 1500 rpm/V above 0.3 V, lag 0.8 s. The operating point is where the two curves cross.</li>
 </ul></details>
@@ -1201,8 +1201,23 @@ function h2Rate(I) {                         // mL/min, from lab data
   return 0;
 }
 const faradayRate = (I) => I * 60 / (2 * F) * VM;  // mL/min
-// Elektrolizör gerilimi; soğukken fazladan gerilim (≤0,4 V) akımla büyür, 0,5 A ve üstünde tam etkili
-const vEl = (I, c) => 1.89 + 0.06 * Math.log(1 + I / 0.0005) + 0.05 * I + 0.4 * (1 - c) * Math.min(1, I / 0.5);
+// Elektrolizör gerilimi (ısınmış). İki ölçüm birleştirilir:
+//   I ≤ 0,25 A: 15.12.2026 ölçümü (panel + seri direnç 0,3 … 100 Ω, gerilim multimetreyle elektrolizör uçlarından):
+//               U = 1,2927 + 0,0152·ln(1 + I/1 µA) + 0,6572·I, RMSE 4,3 mV, geçerli 6–213 mA (ELLAB_PTS)
+//   I ≥ 0,5 A:  laboratuvar grupları (0,5–2 A, ≈ 2,4 V; güç kaynağıyla, 0,1 V çözünürlük) → eski model
+//   arası yumuşak geçiş (smoothstep). İki ölçüm arasındaki uyuşmazlık (0,5 A'de 1,82'ye karşı 2,33 V) henüz çözülmedi:
+//   0,3–2 A elektrolizör uçlarından ölçülünce tek bir eğriyle değiştirilmeli. calibrate() yalnızca ≥ 0,5 A kullanır.
+// Soğukken fazladan gerilim (≤ 0,4 V) akımla büyür, 0,5 A ve üstünde tam etkili.
+const ELLO = { E: 1.2927, b: 0.0152, I0: 1e-6, R: 0.6572 };
+const vElLo = (I) => ELLO.E + ELLO.b * Math.log(1 + I / ELLO.I0) + ELLO.R * I;
+const vElHi = (I) => 1.89 + 0.06 * Math.log(1 + I / 0.0005) + 0.05 * I;
+const vElW = (I) => { const x = Math.min(1, Math.max(0, (I - 0.25) / 0.25)); const w = x * x * (3 - 2 * x); return (1 - w) * vElLo(I) + w * vElHi(I); };
+const vEl = (I, c) => vElW(I) + 0.4 * (1 - c) * Math.min(1, I / 0.5);
+// [seri direnç Ω, I (A), elektrolizör uçlarında U (V), panel ucunda U (V)]; 15.12.2026, ısınmış, spot en yüksek kademe
+const ELLAB_PTS = [[0.3, 0.2133, 1.622, 1.925], [0.5, 0.1996, 1.610, 1.925], [1, 0.1626, 1.584, 1.934], [2, 0.1237, 1.540, 1.970],
+  [3, 0.1004, 1.534, 1.991], [5, 0.0811, 1.520, 2.006], [10, 0.0472, 1.491, 2.040], [20, 0.0267, 1.467, 2.057], [50, 0.0123, 1.444, 2.069],
+  [100, 0.0060, 1.427, 2.076]];
+const ELLAB = { open: 1.397, date: "15.12.2026", wire: 1.06 };
 // Setin gerçek paneli (4 seri sütun × 4 paralel parça = elektriksel olarak 4 hücre), 08.12.2026'da ÖLÇÜLDÜ:
 // LP3-2 halojen spot (1,5 kW) en yüksek kademede, lüksmetre ortalaması 689 W/m² (5 nokta), arka yüzey 34–40 °C,
 // I–V: INA219 (açık → 100 … 0,3 Ω), Isc: multimetre 10A soketi panel uçlarına (1,199 A). Bkz. PVLAB_PTS.
@@ -1211,7 +1226,11 @@ const vEl = (I, c) => 1.89 + 0.06 * Math.log(1 + I / 0.0005) + 0.05 * I + 0.4 * 
 // (1000 W/m², 25 °C: Isc ≈ 1,71 A, Voc ≈ 2,28 V, Pmpp ≈ 1,15 W).
 // Küçük Rsh ve büyük Rs eşdeğer devre değerleridir: spotun düzgün olmayan ışığında seri sütunlar arasındaki
 // akım uyuşmazlığını ve bağlantı dirençlerini de içerir. Eski veri sayfası değerleri (Voc 2,3 V, Isc 1,0 A, 1,7 W) JSON'da.
-const PVR = { a: 1.7 * 0.025693 * 4, IscRef: 2.782, I0: 2.802e-6, Rs: 0.942, Rsh: 1.551 };
+// Rw: panelle elektrolizör arasındaki kablolar + INA219 (08.12 ve 15.12.2026'da ölçüldü, ≈ 1,06 Ω). Yalnızca çalışma noktasında
+// kullanılır: panel ucundaki gerilim = U_el + I·Rw. İkiz eğrileri bu paneli "elektrolizörün ucundan görüldüğü gibi" çizer
+// (U − I·Rw), böylece S.V elektrolizörün gerilimidir. Bununla ikiz 08.12 ölçümünü (689 W/m², ≈ 35–40 °C: 182 mA) verir.
+const PVR = { a: 1.7 * 0.025693 * 4, IscRef: 2.782, I0: 2.802e-6, Rs: 0.942, Rsh: 1.551, Rw: 1.06 };
+const PVEL = { I: 0.1816, Vpv: 1.855, Vel: 1.66, Voc: 2.043, T: 35.2, date: "08.12.2026" };   // panel → elektrolizör, doğrudan
 const PVLAB = { G: 689.3, Gpts: [724.5, 630, 770.7, 681.2, 640.1], Isc: 1.199, IscT: 40.4, date: "08.12.2026" };
 // [yük Ω (0 = kısa devre, Infinity = açık), U (V), I (A), arka yüzey sıcaklığı (°C)]
 const PVLAB_PTS = [[Infinity, 2.063, 0, 34.0], [100, 2.026, 0.0192, 35.1], [50, 1.993, 0.0402, 35.8], [20, 1.928, 0.0888, 36.5],
@@ -1233,7 +1252,7 @@ const K_Q = 8.617333e-5, EG = 1.12, ALPHA_ISC = 0.0005, TREF = 298.15;
 function pvAt(P, Tc = 25) {
   if (!P._tc || P._tc.Tc !== Tc) {
     const T = Tc + 273.15, r = T / TREF;
-    P._tc = { Tc, a: P.a * r, n: P.n, Ns: P.Ns, base: P, Rs: P.Rs || 0, Rsh: P.Rsh || 0,
+    P._tc = { Tc, a: P.a * r, n: P.n, Ns: P.Ns, base: P, Rs: P.Rs || 0, Rsh: P.Rsh || 0, Rw: P.Rw || 0,
       I0: P.I0 * r * r * r * Math.exp(EG / (P.n * K_Q) * (1 / TREF - 1 / T)),
       IscRef: P.IscRef * (1 + ALPHA_ISC * (Tc - 25)) };
   }
@@ -1260,6 +1279,11 @@ function pvVoc(Iph, P = curPV()) {
   return (lo + hi) / 2;
 }
 const pvIsc = (Iph, P = curPV()) => (Iph > 0 ? Math.max(0, pvI(0, Iph, P)) : 0);
+// Panel eğrisi elektrolizörün ucundan görüldüğü gibi (kablo düşümü I·Rw çıkarılmış): [[U, I], …], U ≥ 0
+function pvCurveAt(Iph, P, n) { const out = []; if (Iph <= 0) return out; const Voc = pvVoc(Iph, P), Rw = P.Rw || 0;
+  for (let i = 0; i <= n; i++) { const V = Voc * i / n, I = Math.max(0, pvI(V, Iph, P)), U = V - I * Rw; if (U >= 0) out.push([U, I]); }
+  if (Rw > 0 && out.length && out[0][0] > 0) { let lo = 0, hi = Voc; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (m - Math.max(0, pvI(m, Iph, P)) * Rw < 0) lo = m; else hi = m; } out.unshift([0, Math.max(0, pvI(lo, Iph, P))]); }
+  return out; }
 const IPH = [];
 let NLV = 0;                                   // en yüksek kademe (= grup sayısı)
 function calibrate() {
@@ -1286,7 +1310,8 @@ const iphAt = (lv, P = curPV(), ang = 0) => IPH[lv] / PV.IscRef * P.IscRef * ang
 function solveOp(Iph, c, P = curPV()) {
   if (Iph <= 0) return 0;
   let lo = 0, hi = Iph;
-  for (let k = 0; k < 44; k++) { const m = (lo + hi) / 2; if (pvI(vEl(m, c), Iph, P) - m > 0) lo = m; else hi = m; }
+  const Rw = P.Rw || 0;                // kablolar: panel ucundaki gerilim elektrolizörünkünden I·Rw büyük
+  for (let k = 0; k < 44; k++) { const m = (lo + hi) / 2; if (pvI(vEl(m, c) + m * Rw, Iph, P) - m > 0) lo = m; else hi = m; }
   return (lo + hi) / 2;
 }
 // Tek hücre gerilimi: açık devre 0,98 V − aktivasyon kaybı − iç direnç (0,175 Ω).
@@ -1805,11 +1830,11 @@ const TEMPX = {
   tr: `<p>Isınan yarı iletkende iki şey değişir. (1) Kısa devre akımı çok az artar (≈ +%0,05/°C). (2) Diyotun doyma akımı I<sub>0</sub> hızla büyür ve açık devre gerilimini düşürür: silisyum hücre başına ≈ −2,2 mV/°C. Gerilimdeki kayıp, akımdaki kazançtan çok büyük olduğu için güç ve verim düşer; kristal silisyumda ≈ −%0,4…0,5 / °C.</p>
     <p class="ls-formula">η(T) ≈ η<sub>25</sub> · [1 − β · (T − 25 °C)], β ≈ 0,004–0,005 /°C</p>
     <p>Örnek: 25 °C'de %15 verimli bir panel 65 °C'de ≈ %15 × (1 − 0,0045 × 40) ≈ %12,3 verir. Güneş altında paneller 45–65 °C'ye kolayca ısınır; bu yüzden sıcak yaz günlerinde üretim, ışık en güçlüyken bile beklenenden azdır. Panellerin arkası havalandırılarak soğutulur.</p>
-    <p><b>Bu düzenekte ilginç bir sonuç:</b> Elektrolizör ≈ 2,4 V'ta çalışır. 6 hücreli panelin V<sub>oc</sub> değeri bundan epey yüksek olduğu için orta sıcaklıklarda akım, dolayısıyla H₂ üretimi pek değişmez. Panel çok ısınıp V<sub>oc</sub> elektrolizör gerilimine yaklaşınca akım hızla düşer. Üretici panelinde (V<sub>oc</sub> ≈ 2,2 V) bu sınır 25 °C'de bile aşılmış durumdadır.</p>`,
+    <p><b>Bu düzenekte ilginç bir sonuç:</b> Elektrolizör laboratuvardaki akımlarda (0,5–2 A) ≈ 2,4 V'ta çalışır. 6 hücreli panelin V<sub>oc</sub> değeri bundan epey yüksek olduğu için orta sıcaklıklarda akım, dolayısıyla H₂ üretimi pek değişmez. Panel çok ısınıp V<sub>oc</sub> elektrolizör gerilimine yaklaşınca akım hızla düşer. Üretici panelinde (V<sub>oc</sub> ≈ 2,2 V) çalışma noktası zaten V<sub>oc</sub>'ye yakın olduğu için ısınma akımı hemen azaltır.</p>`,
   en: `<p>Two things change in a warmer semiconductor. (1) The short-circuit current rises very slightly (≈ +0.05%/°C). (2) The diode saturation current I<sub>0</sub> grows quickly and lowers the open-circuit voltage: ≈ −2.2 mV/°C per silicon cell. The voltage loss is far bigger than the current gain, so power and efficiency fall; ≈ −0.4…0.5% per °C for crystalline silicon.</p>
     <p class="ls-formula">η(T) ≈ η<sub>25</sub> · [1 − β · (T − 25 °C)], β ≈ 0.004–0.005 /°C</p>
     <p>Example: a panel that is 15% efficient at 25 °C gives ≈ 15% × (1 − 0.0045 × 40) ≈ 12.3% at 65 °C. In the sun panels easily reach 45–65 °C, so on hot summer days output is lower than expected even when the light is strongest. Panels are cooled by letting air flow behind them.</p>
-    <p><b>An interesting result in this kit:</b> the electrolyzer works at ≈ 2.4 V. The 6-cell panel's V<sub>oc</sub> is well above that, so at moderate temperatures the current, and so the H₂ production, hardly changes. Once the panel gets very hot and V<sub>oc</sub> nears the electrolyzer voltage, the current drops fast. The manufacturer panel (V<sub>oc</sub> ≈ 2.2 V) is past this limit even at 25 °C.</p>`,
+    <p><b>An interesting result in this kit:</b> the electrolyzer works at ≈ 2.4 V at the lab currents (0.5–2 A). The 6-cell panel's V<sub>oc</sub> is well above that, so at moderate temperatures the current, and so the H₂ production, hardly changes. Once the panel gets very hot and V<sub>oc</sub> nears the electrolyzer voltage, the current drops fast. With the manufacturer panel (V<sub>oc</sub> ≈ 2.2 V) the operating point is already close to V<sub>oc</sub>, so warming cuts the current right away.</p>`,
 };
 function renderCalc() {
   const T = (tr, en) => (lang === "en" ? en : tr), P = S.pv === "r" ? PVR : PV;
@@ -1874,7 +1899,16 @@ function renderCalc() {
       </div>
       <h4>${T("Adım adım hesap", "Step by step")}</h4>
       <ol class="calc-steps" id="kEL"></ol>
+    </section>
+    <section class="calc-card" style="--c:var(--h2);margin-top:16px">
+      <h3>🧪 ${T(`Laboratuvar ölçümü: elektrolizör, küçük akımlar (${ELLAB.date})`, "Lab measurement: electrolyzer at small currents (15 Dec 2026)")}</h3>
+      <div class="k-tiles" id="kElLabT"></div>
+      <p class="hint">${T("Setin paneli (spot en yüksek kademede) elektrolizörü besledi; araya yük modülünden seri direnç kondu (0,3 → 100 Ω). Akım INA219 ile, elektrolizörün gerilimi multimetreyle doğrudan elektrolizörün uçlarından ölçüldü; elektrolizör ısınmıştı. Mavi noktalar bu ölçüm, gri noktalar laboratuvar gruplarının (güç kaynağıyla, 0,1 V çözünürlük) gerilimleri, çizgi ikizin modeli.", "The kit's panel (spotlight at its highest setting) fed the electrolyzer through a series resistor from the load module (0.3 → 100 Ω). Current was measured with the INA219 and the electrolyzer voltage with a multimeter right at the electrolyzer terminals; the electrolyzer was warm. Blue dots are this measurement, grey dots the lab group voltages (power supply, 0.1 V resolution), the line is the twin's model.")}</p>
+      <div class="ls-fig" id="kElLabChart"></div>
+      <div class="tbl-wrap"><table id="kElLabTbl"></table></div>
+      <details class="nt-more"><summary>📖 ${T("Sonuçlar ve sınırlamalar", "Findings and limitations")}</summary>${ELLIM[lang]}</details>
     </section>`;
+  renderElLab();
   $("#calcFC").innerHTML = `
     <section class="calc-card" style="--c:var(--ok)">
       <h3>⚡ ${T("Yakıt hücresi verimi", "Fuel cell efficiency")}</h3>
@@ -1901,6 +1935,45 @@ function renderCalc() {
     </section>`;
   updateTempUi(); updateCalc(true);
 }
+// Elektrolizör, küçük akımlar (15.12.2026): tablo, özet kutuları, grafik. Laboratuvar gruplarının ısınmış gerilimleri (güç kaynağı, 0,1 V)
+const EL_HI_PTS = [[0.5, 2.4], [0.6, 2.4], [0.7, 2.4], [0.8, 2.4], [0.9, 2.4], [1.0, 2.4]];
+const ELLIM = {
+  tr: `<ul>
+    <li><b>Elektroliz çok küçük akımda başlıyor:</b> 6 mA'de 1,43 V. Suyu ayırmanın kuramsal en küçük gerilimi 1,23 V'tur; aradaki fark elektrotlardaki aşırı gerilimdir.</li>
+    <li><b>Küçük akımda elektrolizör çok verimli:</b> ≈ 180 mA'de ≈ 1,60 V → enerji verimi ≈ 1,48 / 1,60 ≈ %92 (üst ısıl değere göre). Akım büyüdükçe gerilim, dolayısıyla kayıp artar.</li>
+    <li><b>Akım kesilince gerilim hemen sıfıra inmez</b> (1,397 V'ta kalıp yavaşça düşer): elektrotlarda kalan H₂ ve O₂, hücreyi kısa süre küçük bir yakıt hücresi gibi davrandırır.</li>
+    <li><b>Kablolar:</b> panel ile elektrolizör arasındaki kablolar ve INA219 ≈ 1,06 Ω. 180 mA'de ≈ 0,19 V, yani panelin verdiği gücün ≈ %10'u kablolarda kaybolur. İkiz bu direnci gerçek panelin çalışma noktasına katar; böylece 08.12 ölçümünü (≈ 182 mA) verir.</li>
+    <li><b>Uyuşmazlık:</b> Laboratuvar gruplarında 0,5–2 A'de ≈ 2,4 V okunmuştu; bu ölçümün eğrisi uzatılınca 0,5 A'de ≈ 1,8 V çıkar. Eski gerilimler büyük olasılıkla güç kaynağının ekranından (kablo düşümü dahil, 0,1 V çözünürlükle) okundu. İkiz 0,25 A'in altında bu ölçümü, 0,5 A'in üstünde laboratuvar gruplarını kullanır, arayı yumuşakça birleştirir. Kesin sonuç için: güç kaynağıyla 0,3 / 0,5 / 1 / 1,5 / 2 A'de gerilimi multimetreyle elektrolizörün uçlarından ölçmek.</li>
+    <li>Sıcaklık ölçülmedi; elektrolizör birkaç dakika çalışıp ısınmıştı. Soğuk elektrolizör ilk dakikalarda daha yüksek gerilim ister (ikizde "soğukluk payı").</li></ul>`,
+  en: `<ul>
+    <li><b>Electrolysis starts at a very small current:</b> 1.43 V at 6 mA. The theoretical minimum to split water is 1.23 V; the difference is the overpotential at the electrodes.</li>
+    <li><b>At small currents the electrolyzer is very efficient:</b> ≈ 1.60 V at ≈ 180 mA → energy efficiency ≈ 1.48 / 1.60 ≈ 92% (higher heating value). As the current grows, the voltage and so the losses grow.</li>
+    <li><b>When the current stops the voltage does not drop to zero at once</b> (it stays at 1.397 V and falls slowly): the H₂ and O₂ left on the electrodes make the cell act briefly as a small fuel cell.</li>
+    <li><b>Leads:</b> the leads between panel and electrolyzer plus the INA219 add ≈ 1.06 Ω. At 180 mA that is ≈ 0.19 V, so ≈ 10% of the panel's power is lost in the leads. The twin adds this resistance to the real panel's operating point, so it reproduces the 8 Dec measurement (≈ 182 mA).</li>
+    <li><b>Mismatch:</b> the lab groups read ≈ 2.4 V at 0.5–2 A; extending this measurement's curve gives ≈ 1.8 V at 0.5 A. The older voltages were probably read from the power supply display (including lead drop, 0.1 V resolution). The twin uses this measurement below 0.25 A and the lab groups above 0.5 A, blending smoothly in between. To settle it: with the power supply at 0.3 / 0.5 / 1 / 1.5 / 2 A, measure the voltage with a multimeter right at the electrolyzer terminals.</li>
+    <li>Temperature was not measured; the electrolyzer had run for a few minutes and was warm. A cold electrolyzer needs a higher voltage in the first minutes (the twin's "cold margin").</li></ul>`,
+};
+function renderElLab() {
+  const T = (tr, en) => (lang === "en" ? en : tr);
+  const rows = ELLAB_PTS.map(([R, I, U, Up]) => { const Um = vEl(I, 1); return { R, I, U, Up, Um, d: (Um - U) * 1000, wire: (Up - U) / I - R }; });
+  const rmse = Math.sqrt(rows.reduce((a, r) => a + r.d * r.d, 0) / rows.length);
+  // ikizin 08.12 koşulundaki tahmini (689 W/m², ölçülen sıcaklık, kablolar dahil)
+  const Q = pvAt(PVR, PVEL.T), Iop = solveOp(Q.IscRef * PVLAB.G / 1000, 1, Q); pvAt(PVR, S.Tp);
+  const I18 = 0.18, U18 = vEl(I18, 1);
+  $("#kElLabT").innerHTML = tile(T("Panel → elektrolizör (ölçülen)", "Panel → electrolyzer (measured)"), `${num(PVEL.I * 1000, 0)} mA`, true, T(`${PVEL.date} · ikiz: ${num(Iop * 1000, 0)} mA`, `8 Dec 2026 · twin: ${num(Iop * 1000, 0)} mA`)) +
+    tile(T("Elektroliz başlıyor", "Electrolysis starts"), `≈ ${num(rows[rows.length - 1].U, 2)} V`, false, `${num(rows[rows.length - 1].I * 1000, 0)} mA`) +
+    tile(T("180 mA'de gerilim", "Voltage at 180 mA"), `${num(U18, 2)} V`, false, T(`enerji verimi ≈ ${pct(1.4813 / U18 * 100, 0)}`, `energy efficiency ≈ ${pct(1.4813 / U18 * 100, 0)}`)) +
+    tile(T("Akım kesilince", "After the current stops"), `${num(ELLAB.open, 3)} V`, false, T("yavaşça düşüyor", "falling slowly")) +
+    tile(T("Kablolar + INA219", "Leads + INA219"), `≈ ${num(ELLAB.wire, 2)} Ω`) +
+    tile(T("Model uyumu (RMSE)", "Model fit (RMSE)"), `${num(rmse, 1)} mV`);
+  $("#kElLabTbl").innerHTML = `<thead><tr><th>${T("Seri direnç", "Series resistor")} (Ω)</th><th>I (mA)</th><th>U ${T("elektrolizör", "electrolyzer")} (V)</th><th>U panel (V)</th><th>${T("kablo", "leads")} (Ω)</th><th>U model (V)</th><th>${T("fark", "diff.")} (mV)</th><th>η ≈ 1,48/U</th></tr></thead><tbody>` +
+    rows.map((r) => `<tr><td>${num(r.R, r.R < 1 ? 1 : 0)}</td><td>${num(r.I * 1000, 1)}</td><td>${num(r.U, 3)}</td><td>${num(r.Up, 3)}</td><td>${num(r.wire, 2)}</td><td>${num(r.Um, 3)}</td><td>${num(r.d, 1)}</td><td>${pct(1.4813 / r.U * 100, 0)}</td></tr>`).join("") +
+    `<tr><td>${T("açık", "open")}</td><td>0</td><td>${num(ELLAB.open, 3)}</td><td>${num(2.080, 3)}</td><td>–</td><td>–</td><td>–</td><td>–</td></tr></tbody>`;
+  const cm = []; for (let i = 1; i <= 100; i++) { const I = i / 100; cm.push([I, vEl(I, 1)]); }
+  $("#kElLabChart").innerHTML = plot(520, 300, 1, 2.6, T("Akım I (A)", "Current I (A)"), T("Elektrolizör gerilimi U (V)", "Electrolyzer voltage U (V)"), [
+    { pts: cm, color: "var(--h2)", label: T("model", "model"), lab: [0.62, 2.0] }],
+    [...rows.map((r) => ({ x: r.I, y: r.U, label: "", color: "var(--h2)" })), ...EL_HI_PTS.map(([I, U]) => ({ x: I, y: U, label: "", color: "var(--muted)" }))]);
+}
 // Setin paneli: spot altında ölçüm (08.12.2026). Tablo, özet kutuları, ışık haritası ve doğrulama grafiği
 const PVLIM = {
   tr: `<ul>
@@ -1908,13 +1981,13 @@ const PVLIM = {
     <li><b>Lüksmetre ve halojen ışık:</b> Spot kısılınca ışığı kızılötesine (ısıya) kayar; panel bunun çok azını elektriğe çevirir. 1. kademede lüksmetre ≈ 337 W/m² gösterdi, ama panel yalnızca ≈ 10 mA verdi (en yüksek kademede, 689 W/m²'de 1,2 A). Bu yüzden yalnızca en yüksek kademe kullanıldı. Verim yüzdesi lüksmetrenin okumasına bağlıdır; halojen ışıkta lüksmetre güneş ışığındaki kadar doğru olmayabilir.</li>
     <li>Ölçüm sırasında panel 34 °C'den 40 °C'ye ısındı. Model her noktayı kendi sıcaklığında hesaplar; 1000 W/m² ve 25 °C'ye çevrilmiş değerler (V<sub>oc</sub> ≈ 2,28 V, I<sub>sc</sub> ≈ 1,71 A, ≈ 1,15 W) bu uyarlamanın sonucudur.</li>
     <li>Kısa devre akımı ayrı bir aletle (multimetre) ölçüldü; öteki noktalar INA219 ile. İki sıcaklık sensörü panelin arkasındaydı; hücrelerin ön yüzü biraz daha sıcak olabilir.</li>
-    <li><b>Panel elektrolizöre bağlıyken ölçülmedi.</b> Panel en yüksek ışıkta bile ≈ 2,0–2,1 V veriyor; elektrolizör ise ölçülen akımlarda (0,5–2 A) ≈ 2,4 V'ta çalışıyor. Bu gerilimde elektrolizörün çok küçük akımlardaki davranışı modelin tahminidir; sıradaki ölçüm: spot en yüksek kademede, yük olarak elektrolizör.</li></ul>`,
+    <li><b>Panel elektrolizörü sürebiliyor:</b> aynı koşulda doğrudan bağlanınca ≈ 182 mA aktı (panel ucunda 1,855 V, elektrolizörde ≈ 1,66 V) ve gaz çıktı; 20 dakikada ≈ 27 mL H₂ demek. Aradaki kablolar ≈ 1,06 Ω. Elektrolizörün küçük akımlardaki eğrisi 15.12.2026'da ölçüldü: ⚡ Verim › Faraday.</li></ul>`,
   en: `<ul>
     <li><b>The curve is very "soft":</b> fill factor ≈ 0.30 (a healthy panel gives 0.7–0.8). The model's equivalent circuit has a series resistance of ≈ 0.94 Ω and a shunt resistance of ≈ 1.55 Ω. Most of this probably comes not from the panel itself but from the <b>uneven light of the spotlight</b> (when one of the series columns gets less light it holds the others back) and from the connections. It does not necessarily mean the panel is faulty; measuring again in even light (sunlight) would tell.</li>
     <li><b>Light meter and halogen light:</b> when the spotlight is dimmed its light shifts into the infrared (heat), and the panel turns very little of that into electricity. At level 1 the light meter read ≈ 337 W/m² but the panel gave only ≈ 10 mA (at the highest level, 689 W/m², 1.2 A). So only the highest level was used. The efficiency figure depends on the light meter reading, which may be less accurate under halogen light than in sunlight.</li>
     <li>The panel warmed from 34 °C to 40 °C during the test. The model works out each point at its own temperature; the values for 1000 W/m² and 25 °C (V<sub>oc</sub> ≈ 2.28 V, I<sub>sc</sub> ≈ 1.71 A, ≈ 1.15 W) come from this conversion.</li>
     <li>The short-circuit current was measured with a separate instrument (multimeter); the other points with the INA219. The two temperature sensors were on the back of the panel; the front of the cells may be a little warmer.</li>
-    <li><b>The panel was not measured driving the electrolyzer.</b> Even at full light the panel gives ≈ 2.0–2.1 V, while the electrolyzer runs at ≈ 2.4 V at the measured currents (0.5–2 A). How the electrolyzer behaves at very small currents at this voltage is the model's estimate; next measurement: spotlight at the highest level, electrolyzer as the load.</li></ul>`,
+    <li><b>The panel can drive the electrolyzer:</b> connected directly under the same light, ≈ 182 mA flowed (1.855 V at the panel, ≈ 1.66 V at the electrolyzer) and gas came out; that is ≈ 27 mL H₂ in 20 minutes. The leads in between add ≈ 1.06 Ω. The electrolyzer's small-current curve was measured on 15 Dec 2026: ⚡ Efficiency › Faraday.</li></ul>`,
 };
 function renderPvLab() {
   const T = (tr, en) => (lang === "en" ? en : tr), G = PVLAB.G;
@@ -2418,7 +2491,7 @@ function updateCharts() {
   c1.update("none");
   const ez = [];
   // seçili panel (düz) ve diğer panel (kesikli) aynı ışıkta
-  const pvCurve = (P) => { const Iph = iphAt(S.level, P, S.angNow), out = []; if (Iph > 0) { const Voc = pvVoc(Iph, P); for (let i = 0; i <= 60; i++) { const V = Voc * i / 60; out.push({ x: V, y: Math.max(0, pvI(V, Iph, P)) }); } } return out; };
+  const pvCurve = (P) => pvCurveAt(iphAt(S.level, P, S.angNow), P, 60).map(([x, y]) => ({ x, y }));
   const other = otherPV(), pv = pvCurve(curPV());
   c2.data.datasets[0].label = t(S.pv === "r" ? "dsPVr" : "dsPVm");
   c2.data.datasets[3].label = t(S.pv === "r" ? "dsPVm" : "dsPVr");
@@ -2758,7 +2831,7 @@ const D = {
     return svgWrap(776, 132, g);
   },
   pv() {
-    const lv = NLV, mk = (P) => { const Iph = iphAt(lv, P), Voc = pvVoc(Iph, P), pts = []; for (let i = 0; i <= 80; i++) { const V = Voc * i / 80; pts.push([V, Math.max(0, pvI(V, Iph, P))]); } return pts; };
+    const lv = NLV, mk = (P) => pvCurveAt(iphAt(lv, P), P, 80);
     const ez = []; for (let i = 1; i <= 60; i++) { const I = 2.3 * i / 60; ez.push([vEl(I, 1), I]); }
     const Im = solveOp(iphAt(lv, PV), 1, PV), Ir = solveOp(iphAt(lv, PVR), 1, PVR);
     const Iph = iphAt(lv, PV); let best = [0, 0]; for (let i = 0; i <= 400; i++) { const V = pvVoc(Iph, PV) * i / 400, I = pvI(V, Iph, PV); if (V * I > best[0] * best[1]) best = [V, I]; }
@@ -2865,14 +2938,14 @@ const LESSONS = [
       <ul><li><b>I<sub>sc</sub> (kısa devre akımı):</b> uçlar kısa devre edildiğinde akan akım. Gerilim sıfırdır.</li>
       <li><b>V<sub>oc</sub> (açık devre gerilimi):</b> hiçbir şey bağlı değilken uçlardaki gerilim. Akım sıfırdır. Tek bir silisyum hücre ≈ 0,5–0,6 V verir.</li>
       <li><b>MPP (en yüksek güç noktası):</b> U·I çarpımının en büyük olduğu nokta. Eğrinin "dirsek" kısmındadır.</li></ul>
-      <p>Panel tek başına nerede çalışacağına karar vermez: <b>çalışma noktası</b>, panel eğrisinin bağlı cihazın eğrisini kestiği yerdir. Elektrolizör ≈ 2,4 V'un altında neredeyse hiç akım çekmez. Bu yüzden panelin V<sub>oc</sub> değeri bundan büyük olmalıdır. Hücreler seri bağlanınca gerilimleri toplanır: 4 hücre ≈ 2,2 V, 6 hücre ≈ 3,5 V.</p>
+      <p>Panel tek başına nerede çalışacağına karar vermez: <b>çalışma noktası</b>, panel eğrisinin bağlı cihazın eğrisini kestiği yerdir. Elektrolizör küçük akımları 1,4–1,7 V'ta da çeker, ama laboratuvardaki 0,5–2 A için ≈ 2,4 V ister. Bu akımlara ulaşmak için panelin V<sub>oc</sub> değeri bundan büyük olmalıdır. Hücreler seri bağlanınca gerilimleri toplanır: 4 hücre ≈ 2,2 V, 6 hücre ≈ 3,5 V.</p>
       <p><b>Panel açısı:</b> Işık panele dik gelmezse aynı ışık demeti daha geniş bir yüzeye yayılır; panelin birim alanına düşen ışınım <b>G·cos θ</b> olur (θ, ışık ile panel yüzeyinin normali arasındaki açı). Ayrıca eğik gelen ışığın camdan yansıyan kısmı artar. Akım ışıkla orantılı olduğu için panel akımı ve dolayısıyla üretilen hidrojen azalır: 30°'de yaklaşık %14, 60°'de yarıdan fazla (%53). Sağdaki <b>Panel</b> bölümündeki <b>açı</b> ayarından deneyebilirsiniz. Gerçek güneş panellerinin güneşe dönük kurulmasının nedeni budur.</p>`,
       `<p>A solar cell is a semiconductor junction (p–n junction). Light frees electrons, the junction's electric field pushes them one way and a current flows through the outside circuit. <b>Double the light and the current roughly doubles.</b></p>
       <p>A panel is described by its <b>I–V curve</b>. Three points matter:</p>
       <ul><li><b>I<sub>sc</sub> (short-circuit current):</b> the current with the terminals shorted. Voltage is zero.</li>
       <li><b>V<sub>oc</sub> (open-circuit voltage):</b> the voltage with nothing connected. Current is zero. One silicon cell gives ≈ 0.5–0.6 V.</li>
       <li><b>MPP (maximum power point):</b> where U·I is largest, at the "knee" of the curve.</li></ul>
-      <p>The panel does not choose where it works on its own: the <b>operating point</b> is where the panel curve crosses the curve of what it drives. The electrolyzer draws almost no current below ≈ 2.4 V, so the panel's V<sub>oc</sub> must be higher than that. Cells in series add their voltages: 4 cells ≈ 2.2 V, 6 cells ≈ 3.5 V.</p>
+      <p>The panel does not choose where it works on its own: the <b>operating point</b> is where the panel curve crosses the curve of what it drives. The electrolyzer draws small currents already at 1.4–1.7 V, but needs ≈ 2.4 V for the lab's 0.5–2 A. To reach those currents the panel's V<sub>oc</sub> must be higher than that. Cells in series add their voltages: 4 cells ≈ 2.2 V, 6 cells ≈ 3.5 V.</p>
       <p><b>Panel angle:</b> when light does not hit the panel square on, the same beam spreads over a larger surface, so the irradiance per unit area of the panel becomes <b>G·cos θ</b> (θ is the angle between the light and the panel's surface normal). More of the slanted light is also reflected by the glass. Since current is proportional to light, the panel current, and with it the hydrogen produced, falls: by about 14% at 30° and by more than half (53%) at 60°. Try it with the <b>angle</b> setting in the <b>Panel</b> section on the right. This is why real solar panels are installed facing the sun.</p>`),
     d: () => D.pv(),
     e: () => { const Im = solveOp(iphAt(NLV, PV), 1, PV), Ir = solveOp(iphAt(NLV, PVR), 1, PVR);

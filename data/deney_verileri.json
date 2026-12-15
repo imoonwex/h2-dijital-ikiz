@@ -195,6 +195,34 @@
       "not": "Rs ve Rsh eşdeğer devre değerleri; spotun düzgün olmayan ışığında sütunlar arası akım uyuşmazlığını ve bağlantı dirençlerini de içerir. 1000 W/m², 25 °C'de model: Voc ≈ 2,28 V, Isc ≈ 1,71 A, Pmpp ≈ 1,15 W."
     }
   },
+  "elektrolizor_dusuk_akim_olcum": {
+    "tarih": "15.12.2026",
+    "aciklama": "Elektrolizörün küçük akımlardaki U–I eğrisi. Setin PV paneli (LP3-2 halojen spot en yüksek kademede) elektrolizörü besledi; araya 377 yük modülünden seri direnç kondu (0,3 → 100 Ω). Akım ve panel gerilimi INA219 ile (gerilim = Vin+, panel ucu), elektrolizör gerilimi multimetreyle doğrudan elektrolizörün uçlarından ölçüldü. Elektrolizör 0,3 Ω'da ≈ 5 dk çalıştırılıp ısıtıldı; her kademede 1 dk beklendi. Panel arka yüzeyi 34–43 °C. Sonunda devre açılınca elektrolizörün gerilimi 1,397 V (yavaşça düşüyor).",
+    "sutunlar": ["seri_R_ohm", "I_A", "U_elektrolizor_V", "U_panel_V"],
+    "olcumler": [
+      [0.3, 0.2133, 1.622, 1.925],
+      [0.5, 0.1996, 1.610, 1.925],
+      [1, 0.1626, 1.584, 1.934],
+      [2, 0.1237, 1.540, 1.970],
+      [3, 0.1004, 1.534, 1.991],
+      [5, 0.0811, 1.520, 2.006],
+      [10, 0.0472, 1.491, 2.040],
+      [20, 0.0267, 1.467, 2.057],
+      [50, 0.0123, 1.444, 2.069],
+      [100, 0.0060, 1.427, 2.076],
+      ["open", 0, 1.397, 2.080]
+    ],
+    "model": {
+      "denklem": "U = E + b·ln(1 + I/I0) + R·I (ısınmış; index.html vElLo)",
+      "E_V": 1.2927, "b_V": 0.0152, "I0_A": 1e-6, "R_ohm": 0.6572, "RMSE_mV": 4.3,
+      "not": "İkiz 0,25 A'in altında bu modeli, 0,5 A'in üstünde laboratuvar gruplarının modelini (≈ 2,4 V) kullanır, arası yumuşak geçiş. Bu eğri uzatılınca 0,5 A'de ≈ 1,82 V çıkıyor, laboratuvar grupları ≈ 2,4 V okumuş (güç kaynağı ekranı, 0,1 V çözünürlük olabilir): 0,3–2 A elektrolizör uçlarından ölçülerek çözülmeli."
+    },
+    "kablo_direnci_ohm": 1.06,
+    "panel_elektrolizor_dogrudan_08_12": {
+      "aciklama": "08.12.2026, aynı spot koşulu (689 W/m²), panel → INA219 → elektrolizör doğrudan, oturmuş değer (≈ 5 dk). Gaz çıkışı görüldü. Sonra devre açılınca panel 2,043 V.",
+      "I_A": 0.1816, "U_panel_V": 1.855, "U_elektrolizor_V": 1.66, "T_arka_C": 35.2
+    }
+  },
   "uretici": {
     "kaynak": "Heliocentris Dr FuelCell Professional veri sayfası (Professional_EN_1101)",
     "pv": {
