@@ -1115,7 +1115,7 @@ ${noteCards("tr", [
   ["🔆", "Güneş paneli", "Işığı elektriğe çevirir. Varsayılan panel, elektrolizörünüzü sürebilen 6 hücreli bir eşdeğer paneldir.", ["Model paneli: V<sub>oc</sub> ≈ 3,5 V, I<sub>sc</sub> ≈ 2,2 A", "Üretici paneli (seçilebilir, 15.12.2026'da ölçüldü): 4 hücre; 1000 W/m², 25 °C'de V<sub>oc</sub> ≈ 2,35 V, I<sub>sc</sub> ≈ 1,87 A, ≈ 1,36 W"], ["mfr", "mod"]],
   ["💧", "Elektrolizör", "Suyu H₂ ve O₂'ye ayırır. Üretilen gaz miktarı doğrudan sizin ölçümlerinizden gelir.", ["20 dakikada 72 mL (0,5 A) … 280 mL (1,9 A)", "Isınmış gerilim 0,5 A'de ≈ 1,8 V, 2 A'de ≈ 2,8 V (6–213 mA ölçüldü, üstü model tahmini); soğukken daha yüksek"], ["lab"]],
   ["🧪", "Gaz deposu", "H₂ ve O₂ ayrı silindirlerde birikir. O₂ her zaman H₂'nin yarısı kadardır.", ["Ölçek 0–400 mL", "Dolunca fazla gaz taşar (DOLU)"], ["lab", "mod"]],
-  ["⚡", "Yakıt hücresi", "H₂'yi yeniden elektriğe çevirir. İki hücre seri veya paralel bağlanabilir.", ["Ölçülen (Hücre 1, 01.12.2026): boşta 0,833 V, 0,28 A'de 0,67 V; seride en fazla ≈ 0,97 W (≈ 0,6 Ω yükte, model tahmini)", "Veri sayfası: seride en fazla 1,70 W (≈ 0,4 Ω yükte); ölçülen hücre bunun ≈ %57'sini veriyor", "Paralel: gerilim yarı, akım iki kat"], ["lab", "mfr"]],
+  ["⚡", "Yakıt hücresi", "H₂'yi yeniden elektriğe çevirir. İki hücre seri veya paralel bağlanabilir.", ["Ölçülen (Hücre 1, 15.12.2026): boşta 0,803 V, 131 mA'de 0,28 V; hücre başına en fazla ≈ 0,036 W", "Veri sayfası: seride en fazla 1,70 W (≈ 0,4 Ω yükte); ölçülen hücre bunun çok altında (≈ %4)", "Paralel: gerilim yarı, akım iki kat"], ["lab", "mfr"]],
   ["🌀", "Yük ve motor", "Yakıt hücresine motor + pervane, 0,3–100 Ω arası bir direnç ya da hiçbir şey (açık devre) bağlanabilir.", ["Motor sınırı 3 V / 130 mA", "Ölçülen hücreyle: seride ≈ 1800 rpm, paralelde ≈ 730 rpm (veri sayfasıyla ≈ 2100 / 900 rpm)"], ["lab", "mfr"]],
 ])}
 <h3>Bilmeniz gereken üç şey</h3>
@@ -1131,7 +1131,7 @@ ${noteCards("tr", [
 <li><b>Panel açısı θ:</b> I<sub>ph</sub>(θ) = I<sub>ph</sub>(0°) · cos θ · IAM(θ), IAM = 1 − 0,05·(1/cos θ − 1) (ASHRAE geliş açısı düzeltmesi, camdan yansıma). Laboratuvar ölçümleri 0°'de (panel lambaya dik) alınmış kabul edildi; bu yüzden 0°'de sonuçlar değişmez. Verimde panele düşen güç G·cos θ·A ile hesaplanır. Panel akımı 0,5 A'in altına inerse H₂ debisi en düşük ölçüm noktasından doğrusal olarak (Faraday orantısıyla) uzatılır.</li>
 <li><b>Işık kademesi:</b> kademe <i>n</i>'deki ışık akımı, ısınmış elektrolizörde grup <i>n</i>'nin akımını (0,5 + 0,1·(n−1) A) verecek şekilde seçildi.</li>
 <li><b>Elektrolizör:</b> H₂ debisi, 20 dakikalık ölçümlerin akıma göre doğrusal ara değerlemesi. Gerilim: 15.12.2026 ölçümü, 1,293 V + 0,0152·ln(1 + I/1 µA) + 0,657·I (1,43 V @ 6 mA … 1,62 V @ 213 mA). 213 mA'in üstü ölçülmedi; aynı denklem uzatıldı (model tahmini: 0,5 A ≈ 1,82 V, 1 A ≈ 2,16 V, 2 A ≈ 2,83 V). Güç kaynağının ekranında okunan ≈ 2,4 V güvenilir bulunmadı. Üstüne soğukluk payı (≤ 0,4 V, ısınma zaman sabiti ≈ 200 s).</li>
-<li><b>Yakıt hücresi (ölçülen, varsayılan):</b> U<sub>hücre</sub> = min(0,833 V; 0,838 − 0,01506·ln(I / 1 mA) − 0,2755 Ω·I). 01.12.2026'da Hücre 1'de 100 → 0,3 Ω yüklerle ölçüldü (gerilim ve akım ölçü aletiyle), uyum RMSE ≈ 2,9 mV, geçerli aralık 7,7–279 mA; iki hücrenin aynı olduğu varsayılır. Önceki seri (26.11.2026, I = U/R) aynı akımda 30–70 mV düşüktü. <b>Veri sayfası seçeneği:</b> U<sub>hücre</sub> = 0,98 − 0,03·ln(1 + I/2 mA) − 0,175·I. Seri: U = 2·U<sub>hücre</sub>(I). Paralel: U = U<sub>hücre</sub>(I/2). H₂ tüketimi = hücre akımları toplamı/(2F·η<sub>F</sub>); η<sub>F</sub> henüz ölçülmedi, 1,0 varsayıldı.</li>
+<li><b>Yakıt hücresi (ölçülen, varsayılan):</b> U<sub>hücre</sub> = min(0,803 V; 0,970 − 0,1141·ln(I / 1 mA) − 1,075 Ω·I), 0'ın altına inmez. 15.12.2026'da Hücre 1'de açık → 100 → 0,3 Ω yüklerle ölçüldü (gerilim multimetreyle hücre uçlarından, akım INA219 ile; H₂ panelle çalışan elektrolizörden), uyum RMSE ≈ 8,3 mV, ölçülen aralık 6,9–131 mA; üstü tahmindir. İki hücrenin aynı olduğu varsayılır. <b>Veri sayfası seçeneği:</b> U<sub>hücre</sub> = 0,98 − 0,03·ln(1 + I/2 mA) − 0,175·I. Seri: U = 2·U<sub>hücre</sub>(I). Paralel: U = U<sub>hücre</sub>(I/2). H₂ tüketimi = hücre akımları toplamı/(2F·η<sub>F</sub>); η<sub>F</sub> henüz ölçülmedi, 1,0 varsayıldı.</li>
 <li><b>Yük:</b> direnç için I = U/R; motor için I = 20 mA + U/30 Ω, devir ≈ 1500 rpm/V (0,3 V üzeri), atalet 0,8 s. Çalışma noktası iki eğrinin kesişimidir.</li>
 </ul></details>
 <h3>Kaynaklar</h3>
@@ -1146,7 +1146,7 @@ ${noteCards("en", [
   ["🔆", "Solar panel", "Turns light into electricity. The default panel is a 6-cell equivalent that can drive your electrolyzer.", ["Model panel: V<sub>oc</sub> ≈ 3.5 V, I<sub>sc</sub> ≈ 2.2 A", "Manufacturer panel (selectable, measured 15 Dec 2026): 4 cells; at 1000 W/m², 25 °C V<sub>oc</sub> ≈ 2.35 V, I<sub>sc</sub> ≈ 1.87 A, ≈ 1.36 W"], ["mfr", "mod"]],
   ["💧", "Electrolyzer", "Splits water into H₂ and O₂. The amount of gas comes straight from your measurements.", ["72 mL (0.5 A) … 280 mL (1.9 A) in 20 minutes", "Warm voltage ≈ 1.8 V at 0.5 A, ≈ 2.8 V at 2 A (measured 6–213 mA, above that a model estimate); higher when cold"], ["lab"]],
   ["🧪", "Gas storage", "H₂ and O₂ collect in separate cylinders. O₂ is always half of H₂.", ["Scale 0–400 mL", "Excess gas overflows when full (FULL)"], ["lab", "mod"]],
-  ["⚡", "Fuel cell", "Turns H₂ back into electricity. The two cells can be in series or parallel.", ["Measured (cell 1, 1 Dec 2026): 0.833 V open circuit, 0.67 V at 0.28 A; at most ≈ 0.97 W in series (≈ 0.6 Ω load, model estimate)", "Data sheet: at most 1.70 W in series (≈ 0.4 Ω load); the measured cell gives ≈ 57% of that", "Parallel: half the voltage, twice the current"], ["lab", "mfr"]],
+  ["⚡", "Fuel cell", "Turns H₂ back into electricity. The two cells can be in series or parallel.", ["Measured (cell 1, 15 Dec 2026): 0.803 V open circuit, 0.28 V at 131 mA; at most ≈ 0.036 W per cell", "Data sheet: at most 1.70 W in series (≈ 0.4 Ω load); the measured cell is far below that (≈ 4%)", "Parallel: half the voltage, twice the current"], ["lab", "mfr"]],
   ["🌀", "Load and motor", "The fuel cell drives the motor + propeller, a 0.3–100 Ω resistor, or nothing (open circuit).", ["Motor limit 3 V / 130 mA", "With the measured cell: ≈ 1800 rpm in series, ≈ 730 rpm in parallel (data sheet: ≈ 2100 / 900 rpm)"], ["lab", "mfr"]],
 ])}
 <h3>Three things to know</h3>
@@ -1162,7 +1162,7 @@ ${noteCards("en", [
 <li><b>Panel angle θ:</b> I<sub>ph</sub>(θ) = I<sub>ph</sub>(0°) · cos θ · IAM(θ), IAM = 1 − 0.05·(1/cos θ − 1) (ASHRAE incidence-angle correction, reflection from the glass). The lab measurements are taken to be at 0° (panel facing the lamp), so results at 0° do not change. For efficiency the power on the panel is G·cos θ·A. If the panel current drops below 0.5 A, the H₂ rate is extended linearly from the lowest measured point (Faraday proportionality).</li>
 <li><b>Light level:</b> the light current at level <i>n</i> is chosen so the warm electrolyzer draws group <i>n</i>'s current (0.5 + 0.1·(n−1) A).</li>
 <li><b>Electrolyzer:</b> H₂ flow is a linear interpolation of the 20-minute measurements over current. Voltage: the 15 Dec 2026 measurement, 1.293 V + 0.0152·ln(1 + I/1 µA) + 0.657·I (1.43 V @ 6 mA … 1.62 V @ 213 mA). Above 213 mA it was not measured; the same equation is extended (model estimate: 0.5 A ≈ 1.82 V, 1 A ≈ 2.16 V, 2 A ≈ 2.83 V). The ≈ 2.4 V read on the power supply display was not found reliable. Plus a cold-start term (≤ 0.4 V, warm-up time constant ≈ 200 s).</li>
-<li><b>Fuel cell (measured, default):</b> U<sub>cell</sub> = min(0.833 V; 0.838 − 0.01506·ln(I / 1 mA) − 0.2755 Ω·I). Measured on 1 Dec 2026 on cell 1 with 100 → 0.3 Ω loads (voltage and current with meters), fit RMSE ≈ 2.9 mV, valid range 7.7–279 mA; both cells are assumed equal. The earlier series (26 Nov 2026, I = U/R) was 30–70 mV lower at the same current. <b>Data sheet option:</b> U<sub>cell</sub> = 0.98 − 0.03·ln(1 + I/2 mA) − 0.175·I. Series: U = 2·U<sub>cell</sub>(I). Parallel: U = U<sub>cell</sub>(I/2). H₂ use = sum of cell currents/(2F·η<sub>F</sub>); η<sub>F</sub> has not been measured yet, 1.0 is assumed.</li>
+<li><b>Fuel cell (measured, default):</b> U<sub>cell</sub> = min(0.803 V; 0.970 − 0.1141·ln(I / 1 mA) − 1.075 Ω·I), never below 0. Measured on 15 Dec 2026 on cell 1 with open → 100 → 0.3 Ω loads (voltage with a multimeter at the cell terminals, current with the INA219; H₂ from the electrolyzer running on the panel), fit RMSE ≈ 8.3 mV, measured range 6.9–131 mA; above that it is an estimate. Both cells are assumed equal. <b>Data sheet option:</b> U<sub>cell</sub> = 0.98 − 0.03·ln(1 + I/2 mA) − 0.175·I. Series: U = 2·U<sub>cell</sub>(I). Parallel: U = U<sub>cell</sub>(I/2). H₂ use = sum of cell currents/(2F·η<sub>F</sub>); η<sub>F</sub> has not been measured yet, 1.0 is assumed.</li>
 <li><b>Load:</b> I = U/R for a resistor; for the motor I = 20 mA + U/30 Ω, speed ≈ 1500 rpm/V above 0.3 V, lag 0.8 s. The operating point is where the two curves cross.</li>
 </ul></details>
 <h3>Sources</h3>
@@ -1318,16 +1318,17 @@ function solveOp(Iph, c, P = curPV()) {
 // 0,175 Ω, seri bağlantıda en yüksek gücü üreticinin değerine (0,80 V'ta 1,70 W) oturtur.
 const FC_R = 0.175;
 const fcMfrV = (I) => 0.98 - 0.03 * Math.log(1 + I / 0.002) - FC_R * I;   // üretici veri sayfasına göre
-// Laboratuvar ölçümü (01.12.2026, Hücre 1, 100 → 0,3 Ω): gerilim hücre uçlarından voltmetreyle, akım ampermetreyle ÖLÇÜLDÜ.
-// U = min(OCV, E0 − A·ln(I/I0) − R·I); uyum RMSE ≈ 2,9 mV, geçerli aralık 7,7–279 mA; üstü dışa uzatmadır.
-// Ampermetrenin mA soketi ve kablolar devreye ≈ 2,1 Ω eklediği için akım 0,28 A'de kaldı (en yüksek güç noktasına ulaşılmadı).
-// Önceki seri (26.11.2026, akım I = U/R ile hesaplanmıştı) aynı akımda 30–70 mV düşük çıkıyordu; JSON'da saklı.
-// İki hücrenin aynı olduğu varsayılır.
-const FCLAB = { E0: 0.8380, A: 0.01506, I0: 0.001, R: 0.2755, OCV: 0.833 };
-const FCLAB_DATE = "01.12.2026";
-const FCLAB_PTS = [[100, 0.806, 0.00768], [50, 0.792, 0.01550], [20, 0.774, 0.03504], [10, 0.758, 0.0625], [5, 0.737, 0.1092],
-  [3, 0.724, 0.1356], [2, 0.717, 0.1692], [1, 0.698, 0.2272], [0.5, 0.682, 0.2695], [0.3, 0.670, 0.2792]];   // [R (Ω), U (V), I ölçülen (A)]
-const fcLabV = (I) => (I <= 0 ? FCLAB.OCV : Math.min(FCLAB.OCV, FCLAB.E0 - FCLAB.A * Math.log(I / FCLAB.I0) - FCLAB.R * I));
+// Laboratuvar ölçümü (15.12.2026, Hücre 1, açık → 100 → 0,3 Ω): gerilim hücre uçlarından multimetreyle, akım INA219 ile ÖLÇÜLDÜ.
+// H₂: elektrolizör ölçüm boyunca setin paneliyle (spot en yüksek kademe, ≈ 0,2 A) besleniyordu; önce purge yapıldı.
+// U = min(OCV, E0 − A·ln(I/I0) − R·I); uyum RMSE ≈ 8,3 mV, ölçülen aralık 6,9–131 mA; üstü dışa uzatmadır
+// (model ≈ 0,3 A'de 0 V'a iner; eksiye düşmesin diye 0'da kesilir). Devrede kablolar + INA219 + yük modülü ≈ 2 Ω
+// ek direnç vardı (0,3 Ω'da akım 131 mA'de kaldı). Hücre bu gün veri sayfasının çok altında (en çok ≈ 0,036 W/hücre).
+// 01.12.2026 (ampermetreyle, ≈ 0,19 W'a kadar) ve 26.11.2026 serileri yalnızca JSON'da arşiv. İki hücrenin aynı olduğu varsayılır.
+const FCLAB = { E0: 0.9702, A: 0.1141, I0: 0.001, R: 1.0747, OCV: 0.803 };
+const FCLAB_DATE = "15.12.2026";
+const FCLAB_PTS = [[100, 0.730, 0.0069], [50, 0.674, 0.0133], [20, 0.582, 0.0257], [10, 0.504, 0.0410], [5, 0.423, 0.0632],
+  [3, 0.390, 0.0745], [2, 0.3587, 0.0878], [1, 0.3137, 0.1090], [0.5, 0.288, 0.1248], [0.3, 0.2823, 0.1312]];   // [R (Ω), U (V), I ölçülen (A)]
+const fcLabV = (I) => (I <= 0 ? FCLAB.OCV : Math.max(0, Math.min(FCLAB.OCV, FCLAB.E0 - FCLAB.A * Math.log(I / FCLAB.I0) - FCLAB.R * I)));
 // Hangi hücre modeli: S.fcm = "lab" (varsayılan, ölçülen) | "mfr" (veri sayfası)
 const fcCellV = (I) => (S.fcm === "mfr" ? fcMfrV(I) : fcLabV(I));
 // Yakıt kullanım (Faraday) verimi: tüketilen H₂ = ΣI / (2F) / η_F. Henüz ölçülmedi (depodan besleme çalışmadı);
@@ -1917,9 +1918,9 @@ function renderCalc() {
       <ol class="calc-steps" id="kFC"></ol>
     </section>
     <section class="calc-card" style="--c:var(--ok);margin-top:16px">
-      <h3>🧪 ${T("Laboratuvar ölçümü: Hücre 1 (01.12.2026)", "Lab measurement: cell 1 (1 Dec 2026)")}</h3>
+      <h3>🧪 ${T("Laboratuvar ölçümü: Hücre 1 (15.12.2026)", "Lab measurement: cell 1 (15 Dec 2026)")}</h3>
       <div class="k-tiles" id="kLabT"></div>
-      <p class="hint">${T("Yük direnci 100 Ω'dan 0,3 Ω'a indirildi. Gerilim hücre uçlarından voltmetreyle, akım ampermetreyle ölçüldü; ölçüm sırasında elektrolizör çalışıyordu (sürekli H₂ beslemesi). Noktalar ölçüm, çizgiler model.", "The load was lowered from 100 Ω to 0.3 Ω. Voltage was measured at the cell terminals with a voltmeter and current with an ammeter; the electrolyzer was running during the test (continuous H₂ supply). Dots are measurements, lines are the model.")}</p>
+      <p class="hint">${T("Yük direnci açık devreden 100 Ω'a, oradan 0,3 Ω'a indirildi (her adımda ≈ 30 s). Gerilim hücre uçlarından multimetreyle, akım INA219 ile ölçüldü. Ölçüm boyunca elektrolizör setin paneliyle (spot altında) çalışıyordu (sürekli H₂ beslemesi). Noktalar ölçüm, çizgiler model.", "The load went from open circuit to 100 Ω and down to 0.3 Ω (≈ 30 s per step). Voltage was measured at the cell terminals with a multimeter and current with the INA219. Throughout the test the electrolyzer ran on the kit's panel (under the spotlight), giving a continuous H₂ supply. Dots are measurements, lines are the model.")}</p>
       <div class="ls-fig" id="kLabChart"></div>
       <div class="tbl-wrap"><table id="kLabTbl"></table></div>
       <h4>${T("Yakıt kullanım (Faraday) verimi", "Fuel utilisation (Faraday) efficiency")} η<sub>F</sub></h4>
@@ -2025,42 +2026,44 @@ function renderPvLab() {
 // Yakıt hücresi laboratuvar ölçümü: tablo, özet kutuları ve doğrulama grafiği (ölçüm sabit olduğu için bir kez çizilir)
 const FCLIM = {
   tr: `<ul>
-    <li><b>Ölçüm devresinde ≈ 2 Ω ek direnç vardı</b> (ampermetrenin mA soketi, sigortası ve kablolar). Bu yüzden 0,3 Ω yükte bile akım 0,28 A'de kaldı ve en yüksek güç noktasına (modele göre ≈ 1,3 A) ulaşılamadı. Daha yüksek akım için 5 Ω ve altında ampermetrenin <b>10A</b> soketi kullanılmalı. Gerilim hücre uçlarından ölçüldüğü için ölçülen noktalar yine de doğrudur.</li>
-    <li><b>Önceki seri (26.11.2026)</b> akımı ölçmemiş, I = U/R ile hesaplamıştı. Aynı akımda bugünkünden 30–70 mV düşük gerilim veriyordu; hesaplanan akım büyük ihtimalle gerçeğinden yüksekti. O seri JSON'da saklı.</li>
-    <li>Yalnızca <b>Hücre 1</b> ölçüldü; ikizde iki hücrenin aynı olduğu varsayılır.</li>
-    <li>Tek ölçüm serisi; tekrarlanabilirlik denenmedi. Sıcaklık ölçülmedi (oda sıcaklığı varsayıldı).</li>
+    <li><b>Hücre veri sayfasının çok altında:</b> 131 mA'de 0,28 V, hücre başına en çok ≈ 0,036 W (veri sayfası seride 1,70 W, yani hücre başına ≈ 0,85 W). Gerilim küçük akımlarda bile hızla düşüyor (6,9 mA'de 0,73 V). Bu genellikle H₂ tarafına hava ya da su karışması, O₂ tarafının yetersiz beslenmesi veya membranın kuruması ile olur; ölçümde H₂ yalnızca panelle çalışan elektrolizörden (≈ 0,2 A, dakikada ≈ 1,5 mL) geliyordu. Neden henüz ayrıca denenmedi.</li>
+    <li><b>Ölçüm devresinde ≈ 2 Ω ek direnç vardı</b> (kablolar, INA219, yük modülünün soketleri; yalnızca hücre + ucu ile INA219 arasındaki kablo ≈ 0,7 Ω). Bu yüzden 0,3 Ω yükte akım 131 mA'de kaldı. Gerilim hücre uçlarından ölçüldüğü için ölçülen noktalar yine de doğrudur.</li>
+    <li>Model yalnızca 6,9–131 mA arasında ölçüme dayanır; üstü uzatmadır (≈ 0,3 A'de 0 V).</li>
+    <li>Yalnızca <b>Hücre 1</b> ölçüldü; ikizde iki hücrenin aynı olduğu varsayılır. Her adımda ≈ 30 s beklendi; tekrarlanabilirlik denenmedi.</li>
     <li><b>Gaz beslemesi çok önemli:</b> Depodan hücreye giden yol tıkanınca (hortumda su, kapak) hücre birkaç dakikada sıfıra iner. Bir seferinde depoda basınç birikti ve kapak fırladı. Hücreye gazsızken yük bağlamak membrana zarar verebilir.</li>
-    <li><b>H₂ tüketimi henüz ölçülmedi.</b> Planlanan fark yöntemi: elektrolizör açıkken depo dolma hızını (1) hücre yüksüzken, (2) hücre 2 Ω yükteyken ölçün; aradaki fark hücrenin tüketimidir. Kuramsal tüketim V = I·t/(2F)·V<sub>m</sub>.</li></ul>`,
+    <li><b>H₂ tüketimi henüz ölçülmedi.</b> Kuramsal tüketim V = I·t/(2F)·V<sub>m</sub>.</li>
+    <li>Önceki seriler (26.11.2026 ve 01.12.2026) farklı koşullardaydı, kullanılmıyor; JSON'da arşiv.</li></ul>`,
   en: `<ul>
-    <li><b>The test loop had ≈ 2 Ω of extra resistance</b> (the ammeter's mA socket, its fuse and the leads). So even with a 0.3 Ω load the current stayed at 0.28 A and the maximum power point (≈ 1.3 A by the model) was not reached. For higher currents use the ammeter's <b>10A</b> socket at 5 Ω and below. Since voltage was measured at the cell terminals, the measured points are still correct.</li>
-    <li><b>The earlier series (26 Nov 2026)</b> did not measure current; it worked it out as I = U/R. At the same current it gave 30–70 mV lower voltage than today; the worked-out current was probably higher than the real one. That series is kept in the JSON.</li>
-    <li>Only <b>cell 1</b> was measured; the twin assumes both cells are the same.</li>
-    <li>A single series; repeatability was not tested. Temperature was not measured (room temperature assumed).</li>
+    <li><b>The cell is far below the data sheet:</b> 0.28 V at 131 mA, at most ≈ 0.036 W per cell (the data sheet gives 1.70 W in series, ≈ 0.85 W per cell). The voltage drops fast even at small currents (0.73 V at 6.9 mA). This usually comes from air or water in the H₂ side, too little O₂ on the other side, or a dried-out membrane; during the test H₂ came only from the electrolyzer running on the panel (≈ 0.2 A, ≈ 1.5 mL per minute). The cause has not been tested separately yet.</li>
+    <li><b>The test loop had ≈ 2 Ω of extra resistance</b> (leads, INA219, load-module sockets; the lead between the cell's + and the INA219 alone ≈ 0.7 Ω). So with a 0.3 Ω load the current stayed at 131 mA. Since voltage was measured at the cell terminals, the measured points are still correct.</li>
+    <li>The model rests on measurements only between 6.9 and 131 mA; above that it is an extension (≈ 0 V at 0.3 A).</li>
+    <li>Only <b>cell 1</b> was measured; the twin assumes both cells are the same. Each step waited ≈ 30 s; repeatability was not tested.</li>
     <li><b>Gas supply matters a lot:</b> when the path from storage to the cell is blocked (water in a hose, the lid), the cell drops to zero within minutes. Once, pressure built up in storage and the lid blew off. Loading a cell without gas can damage the membrane.</li>
-    <li><b>H₂ use has not been measured yet.</b> Planned difference method: with the electrolyzer on, measure how fast storage fills (1) with the cell unloaded and (2) with the cell on a 2 Ω load; the difference is the cell's use. Theory: V = I·t/(2F)·V<sub>m</sub>.</li></ul>`,
+    <li><b>H₂ use has not been measured yet.</b> Theory: V = I·t/(2F)·V<sub>m</sub>.</li>
+    <li>Earlier series (26 Nov 2026 and 1 Dec 2026) were taken under other conditions and are not used; they are archived in the JSON.</li></ul>`,
 };
 function renderFcLab() {
   const T = (tr, en) => (lang === "en" ? en : tr);
   const rows = FCLAB_PTS.map(([R, U, I]) => { const Um = fcLabV(I); return { R, U, I, uR: U / R, P: U * I, Um, d: (Um - U) * 1000 }; });
   const rmse = Math.sqrt(rows.reduce((a, r) => a + r.d * r.d, 0) / rows.length);
-  // ölçüm devresindeki ek direnç (ampermetre + kablolar): U/I − R, 20 Ω ve altındaki satırların ortancası
+  // ölçüm devresindeki ek direnç (kablolar + INA219 + yük modülü): U/I − R, 20 Ω ve altındaki satırların ortancası
   const ex = rows.filter((r) => r.R <= 20).map((r) => r.U / r.I - r.R).sort((a, b) => a - b), exR = ex[Math.floor(ex.length / 2)];
   let mp = { I: 0, P: 0 }; for (let I = 0.005; I < 3; I += 0.005) { const P = I * fcLabV(I); if (P > mp.P) mp = { I, P }; }
   let mm = 0; for (let I = 0.005; I < 4; I += 0.005) mm = Math.max(mm, I * fcMfrV(I));
   $("#kLabT").innerHTML = tile(T("Boşta gerilim (OCV)", "Open-circuit voltage"), `${num(FCLAB.OCV, 3)} V`) +
     tile(T("İç direnç", "Internal resistance"), `${num(FCLAB.R, 3)} Ω`) +
     tile(T("Model uyumu (RMSE)", "Model fit (RMSE)"), `${num(rmse, 1)} mV`, true) +
-    tile(T("En yüksek güç / hücre", "Max. power / cell"), `≈ ${num(mp.P, 2)} W`, false, T(`≈ ${num(mp.I, 2)} A · model tahmini`, `≈ ${num(mp.I, 2)} A · model estimate`)) +
-    tile(T("Veri sayfasına göre", "Compared with data sheet"), pct(mp.P / mm * 100, 0), false, `${num(mp.P, 2)} / ${num(mm, 2)} W`) +
-    tile(T("Ölçüm devresinde ek direnç", "Extra resistance in the test loop"), `≈ ${num(exR, 1)} Ω`, false, T("ampermetre + kablolar", "ammeter + leads"));
+    tile(T("En yüksek güç / hücre", "Max. power / cell"), `≈ ${num(mp.P, mp.P < 0.1 ? 3 : 2)} W`, false, T(`≈ ${num(mp.I, 2)} A · model tahmini`, `≈ ${num(mp.I, 2)} A · model estimate`)) +
+    tile(T("Veri sayfasına göre", "Compared with data sheet"), pct(mp.P / mm * 100, 0), false, `${num(mp.P, mp.P < 0.1 ? 3 : 2)} / ${num(mm, 2)} W`) +
+    tile(T("Ölçüm devresinde ek direnç", "Extra resistance in the test loop"), `≈ ${num(exR, 1)} Ω`, false, T("kablolar + INA219 + yük modülü", "leads + INA219 + load module"));
   $("#kLabTbl").innerHTML = `<thead><tr><th>R (Ω)</th><th>U (V)</th><th>I ${T("ölçülen", "meas.")} (A)</th><th>U/R (A)</th><th>P (W)</th><th>U model (V)</th><th>${T("fark", "diff.")} (mV)</th><th>η ≈ U/1,48</th></tr></thead><tbody>` +
     `<tr><td>${T("açık", "open")}</td><td>${num(FCLAB.OCV, 3)}</td><td>0</td><td>0</td><td>0</td><td>${num(FCLAB.OCV, 3)}</td><td>–</td><td>–</td></tr>` +
     rows.map((r) => `<tr><td>${num(r.R, r.R < 1 ? 1 : 0)}</td><td>${num(r.U, 3)}</td><td>${num(r.I, 4)}</td><td>${num(r.uR, 4)}</td><td>${num(r.P, 4)}</td><td>${num(r.Um, 3)}</td><td>${num(r.d, 1)}</td><td>${pct(r.U / 1.4813 * 100, 0)}</td></tr>`).join("") + "</tbody>";
-  const cu = [], cp = [], cm = []; for (let i = 1; i <= 100; i++) { const I = i / 100; cu.push([I, fcLabV(I)]); cp.push([I, I * fcLabV(I)]); cm.push([I, fcMfrV(I)]); }
-  $("#kLabChart").innerHTML = plot(520, 300, 1, 1, T("Akım I (A)", "Current I (A)"), T("U (V) · P (W)", "U (V) · P (W)"), [
-    { pts: cm, color: "var(--muted)", dash: true, label: T("veri sayfası U", "data sheet U"), lab: [0.45, 0.85] },
-    { pts: cu, color: "var(--ok)", label: T("model U", "model U"), lab: [0.04, 0.68] },
-    { pts: cp, color: "var(--h2)", label: T("model P", "model P"), lab: [0.55, 0.2] }],
+  const cu = [], cp = [], cm = []; for (let i = 1; i <= 100; i++) { const I = i / 250; cu.push([I, fcLabV(I)]); cp.push([I, I * fcLabV(I)]); cm.push([I, fcMfrV(I)]); }
+  $("#kLabChart").innerHTML = plot(520, 300, 0.4, 1, T("Akım I (A)", "Current I (A)"), T("U (V) · P (W)", "U (V) · P (W)"), [
+    { pts: cm, color: "var(--muted)", dash: true, label: T("veri sayfası U", "data sheet U"), lab: [0.25, 0.93] },
+    { pts: cu, color: "var(--ok)", label: T("model U", "model U"), lab: [0.15, 0.36] },
+    { pts: cp, color: "var(--h2)", label: T("model P", "model P"), lab: [0.2, 0.08] }],
     [...rows.map((r) => ({ x: r.I, y: r.U, label: "", color: "var(--ok)" })), ...rows.map((r) => ({ x: r.I, y: r.P, label: "", color: "var(--h2)" }))]);
 }
 const li = (txt, f, cls = "") => `<li${cls ? ` class="${cls}"` : ""}><span class="d">${txt}</span>${f ? `<span class="f">${f}</span>` : ""}</li>`;
@@ -2996,17 +2999,17 @@ const LESSONS = [
       <ul><li><b>Anotta</b> hidrojen H⁺ iyonlarına ve elektronlara ayrılır.</li>
       <li><b>Elektronlar</b> dış devreden, yani yükten (motor, direnç) geçerek iş yapar.</li>
       <li><b>H⁺ iyonları</b> membrandan geçer; <b>katotta</b> oksijen ve elektronlarla birleşip su olur.</li></ul>
-      <p>Bir hücrenin kuramsal gerilimi 1,23 V'tur; boşta ölçülen ≈ 0,83–1 V'tur (sizin ölçümünüzde 0,833 V). Akım çekildikçe gerilim düşer, çünkü (1) tepkimeyi başlatmak için bir miktar gerilim harcanır, (2) hücrenin <b>iç direnci</b> vardır ve U = I·R kadar gerilim kaybettirir. Gerilimin akıma göre bu düşüşüne <b>polarizasyon eğrisi</b> denir.</p>
+      <p>Bir hücrenin kuramsal gerilimi 1,23 V'tur; boşta ölçülen ≈ 0,83–1 V'tur (sizin ölçümünüzde 0,803 V). Akım çekildikçe gerilim düşer, çünkü (1) tepkimeyi başlatmak için bir miktar gerilim harcanır, (2) hücrenin <b>iç direnci</b> vardır ve U = I·R kadar gerilim kaybettirir. Gerilimin akıma göre bu düşüşüne <b>polarizasyon eğrisi</b> denir.</p>
       <p>Tükettiği hidrojen de Faraday yasasına uyar: her 2 elektron için bir H₂ molekülü. Yani <b>ne kadar akım çekilirse o kadar hidrojen harcanır</b>.</p>`,
       `<p>A fuel cell is also a PEM cell, but the reaction runs the other way:</p>
       <ul><li><b>At the anode</b> hydrogen splits into H⁺ ions and electrons.</li>
       <li><b>The electrons</b> do work as they pass through the outside circuit, the load (motor, resistor).</li>
       <li><b>The H⁺ ions</b> cross the membrane and, <b>at the cathode</b>, combine with oxygen and electrons to form water.</li></ul>
-      <p>The theoretical voltage of one cell is 1.23 V; with no load it measures ≈ 0.83–1 V (0.833 V in your measurement). The voltage falls as current is drawn because (1) some voltage is spent starting the reaction, and (2) the cell has an <b>internal resistance</b> that loses U = I·R. This fall of voltage with current is called the <b>polarisation curve</b>.</p>
+      <p>The theoretical voltage of one cell is 1.23 V; with no load it measures ≈ 0.83–1 V (0.803 V in your measurement). The voltage falls as current is drawn because (1) some voltage is spent starting the reaction, and (2) the cell has an <b>internal resistance</b> that loses U = I·R. This fall of voltage with current is called the <b>polarisation curve</b>.</p>
       <p>The hydrogen it uses also follows Faraday's law: one H₂ molecule for every 2 electrons. So <b>the more current you draw, the more hydrogen is used</b>.</p>`),
     d: () => D.ely(true),
     e: () => fcTable([["s", 100], ["s", 10], ["s", 2], ["s", 0.5]]) + L(`<p class="hint" style="margin-top:6px">Direnç küçüldükçe akım artar, gerilim düşer: polarizasyon eğrisi.</p>`, `<p class="hint" style="margin-top:6px">As the resistance gets smaller, current rises and voltage falls: the polarisation curve.</p>`),
-    f: () => S.fcm === "mfr" ? `U<sub>${L("hücre", "cell")}</sub> ≈ 0,98 − 0,03·ln(1 + I/2 mA) − 0,175 Ω · I (${L("veri sayfası", "data sheet")})` : `U<sub>${L("hücre", "cell")}</sub> = 0,838 − 0,015·ln(I / 1 mA) − 0,276 Ω · I, ${L("en çok", "at most")} 0,833 V (${L("sizin ölçümünüz", "your measurement")})`.replace(/(\d),(\d)/g, lang === "en" ? "$1.$2" : "$1,$2"),
+    f: () => S.fcm === "mfr" ? `U<sub>${L("hücre", "cell")}</sub> ≈ 0,98 − 0,03·ln(1 + I/2 mA) − 0,175 Ω · I (${L("veri sayfası", "data sheet")})` : `U<sub>${L("hücre", "cell")}</sub> = 0,970 − 0,114·ln(I / 1 mA) − 1,075 Ω · I, ${L("en çok", "at most")} 0,803 V (${L("sizin ölçümünüz", "your measurement")})`.replace(/(\d),(\d)/g, lang === "en" ? "$1.$2" : "$1,$2"),
     a: () => { setConn("s"); setLoad(2); S.valve = true; } },
   { ic: "🔋", t: () => L("Seri ve paralel bağlantı", "Series and parallel connection"),
     s: () => L("Seride gerilimler toplanır, akım aynı kalır. Paralelde gerilim tek hücreninki kadardır, akımlar toplanır. Toplam en yüksek güç ikisinde de aynıdır.", "In series the voltages add and the current stays the same. In parallel the voltage is that of one cell and the currents add. The total maximum power is the same either way."),

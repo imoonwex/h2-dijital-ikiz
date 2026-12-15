@@ -100,6 +100,40 @@
     [2, 276]
   ],
   "yakit_hucresi_olcum": {
+    "tarih": "15.12.2026",
+    "aciklama": "Yakıt hücresi U–I ölçümü, Hücre 1 (tek). Gerilim hücre uçlarından multimetreyle, akım INA219 ile (0x40, firmware/pv_spot_test; Vin+ hücre +, Vin− yük +, hücre − ESP32 GND). Yük: 377 yük modülü direnç soketleri, açık → 100 → 0,3 Ω, her adımda ≈ 30 s. H2: elektrolizör ölçüm boyunca setin PV paneliyle (LP3-2 spot en yüksek kademe, ≈ 0,2 A) besleniyordu; ölçümden önce purge. Devrede kablolar + INA219 + yük modülü ≈ 2 Ω ek direnç (hücre + → INA219 kablosu ≈ 0,7 Ω), bu yüzden 0,3 Ω'da akım 131 mA'de kaldı. Hücre veri sayfasının çok altında (en çok ≈ 0,036 W/hücre); nedeni (gaz saflığı / O2 beslemesi / kuru membran) ayrıca denenmedi. DS18B20 #0, #1: 38–46 °C.",
+    "sutunlar": ["R_ohm", "U_V_multimetre", "I_A_INA219", "U_V_INA219", "P_W"],
+    "olcumler": [
+      ["open", 0.803, 0, 0.809, 0],
+      [100, 0.73, 0.0069, 0.732, 0.00504],
+      [50, 0.674, 0.0133, 0.67, 0.00896],
+      [20, 0.582, 0.0257, 0.571, 0.01496],
+      [10, 0.504, 0.041, 0.479, 0.02066],
+      [5, 0.423, 0.0632, 0.382, 0.02673],
+      [3, 0.39, 0.0745, 0.34, 0.02906],
+      [2, 0.3587, 0.0878, 0.297, 0.03149],
+      [1, 0.3137, 0.109, 0.237, 0.03419],
+      [0.5, 0.288, 0.1248, 0.199, 0.03594],
+      [0.3, 0.2823, 0.1312, 0.188, 0.03704]
+    ],
+    "model": {
+      "formul": "U = max(0, min(OCV, E0 - A*ln(I/I0) - R_ic*I))",
+      "E0_V": 0.9702,
+      "A_V": 0.1141,
+      "I0_A": 0.001,
+      "R_ic_ohm": 1.0747,
+      "OCV_V": 0.803,
+      "RMSE_mV": 8.3,
+      "gecerli_aralik_mA": [6.9, 131.2]
+    },
+    "faraday_verimi": {
+      "durum": "ölçülmedi",
+      "varsayim": 1,
+      "literatur": [0.95, 1]
+    }
+  },
+  "yakit_hucresi_olcum_01_12": {
+    "arsiv_notu": "ARŞİV: kullanılmıyor, 15.12.2026 ölçümü geçerli.",
     "tarih": "01.12.2026",
     "aciklama": "Yakıt hücresi U–I ölçümü, Hücre 1 (tek). Gerilim hücre uçlarından voltmetreyle, akım ampermetreyle (seri) ölçüldü; yük 100 → 0,3 Ω. Elektrolizör çalışırken (sürekli H2 beslemesi) ölçüldü. Ampermetrenin mA soketi ve kablolar devreye ≈ 2,1 Ω ek direnç kattığı için akım 0,28 A'de kaldı. Aynı gün önce gaz yolu tıkalıydı (depo kapağı fırladı, hücre ≈ 0 V); hortumlar boşaltılıp purge yapıldıktan sonra bu seri alındı.",
     "sutunlar": ["R_ohm", "U_V", "I_A_olculen", "P_W"],
