@@ -1,6 +1,6 @@
 # ESP32 ölçüm düğümü → dijital ikiz (MQTT)
 
-ESP32, INA219'lardan gerilim, akım ve gücü (10 okumanın ortalaması), iki DS18B20'den sıcaklığı okur. **Şu an tek INA219 yakıt hücresinde (0x40)**; PV hattı ikizde simülasyonda kalır. OLED'de gösterir, fanı sürer ve her 5 saniyede bir ölçümleri **MQTT** ile buluta gönderir. Dijital ikiz (üst menüde **📡 Canlı**) aynı yere bağlanır, ölçümleri canlı gösterir. Fan yalnızca ESP32'de yerel çalışır (sıcaklığa göre otomatik ya da Seri Monitör'den); ikiz fana komut göndermez.
+ESP32, INA219'lardan gerilim, akım ve gücü (10 okumanın ortalaması), iki DS18B20'den sıcaklığı okur. **Tek INA219 (0x40) var; hangi hatta takılıysa programın başındaki ayardan seçilir** (15.12.2026: PV hattında). Ölçülmeyen taraf ikizde simülasyonda kalır. OLED'de gösterir, fanı sürer ve her 5 saniyede bir ölçümleri **MQTT** ile buluta gönderir. Dijital ikiz (üst menüde **📡 Canlı**) aynı yere bağlanır, ölçümleri canlı gösterir. Fan yalnızca ESP32'de yerel çalışır (sıcaklığa göre otomatik ya da Seri Monitör'den); ikiz fana komut göndermez.
 
 ```
 ESP32 ──MQTT (TLS 8883)──▶ Adafruit IO ◀──MQTT (WebSocket 443)── Dijital ikiz (tarayıcı)
@@ -22,8 +22,10 @@ yakıt hücresi −  → ESP32 GND   (bu olmazsa gerilim yanlış okunur)
 Programın başındaki ayarlar:
 
 ```cpp
-#define INA_FC_ADDR 0x40   // yakıt hücresi INA219 (A0 lehimsiz)
-#define INA_PV_ADDR 0x00   // PV INA219: şimdilik yok. İkinci INA219'u (A0 lehimli) PV hattına takınca 0x41 yapın
+// INA219 PV hattındaysa (panel + → Vin+, Vin− → elektrolizör +):
+#define INA_FC_ADDR 0x00
+#define INA_PV_ADDR 0x40
+// INA219 yakıt hücresindeyse: INA_FC_ADDR 0x40, INA_PV_ADDR 0x00. İkinci INA219 (A0 lehimli, 0x41) eklenince ikisi birden.
 ```
 
 PV INA219'u eklerken: panel + → Vin+, Vin− → elektrolizör +, panelin − ucu → ESP32 GND. Akım eksi görünürse (`FC_I_NEG` / `PV_I_NEG` uyarısı) Vin+ ve Vin− ters bağlıdır.
@@ -60,7 +62,7 @@ PV INA219'u eklerken: panel + → Vin+, Vin− → elektrolizör +, panelin − 
 
 1. `h2_ikiz_esp32.ino` dosyasını Arduino IDE'de açın, ESP32'yi USB ile bağlayın, **Yükle**'ye basın.
 2. **Seri Monitör**'ü açın (115200 baud). Şunları görmelisiniz:
-   - `INA219 PV (0x40): var, YH (0x41): var`
+   - `INA219 PV (0x40): var` (ya da INA219 yakıt hücresindeyse `INA219 yakit hucresi (0x40): var`)
    - İki `DS18B20 #… adres` satırı ve hangisinin yakıt hücresi sayıldığı
    - `[wifi] …`, ardından `[mqtt] baglandi`
    - 5 saniyede bir `[yayin] ok {…}`

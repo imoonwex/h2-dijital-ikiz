@@ -41,10 +41,12 @@
 #define PIN_FAN     27
 
 // ---------------- ayarlar (şifre değil, kodda kalabilir) ----------------
-// INA219 adresleri (0 = takılı değil). Şu an tek INA219 yakıt hücresinde (A0 lehimsiz → 0x40).
-// İleride PV hattına ikinci INA219 (A0 lehimli → 0x41) eklenince INA_PV_ADDR'yi 0x41 yapın.
-#define INA_FC_ADDR 0x40
-#define INA_PV_ADDR 0x00
+// INA219 adresleri (0 = takılı değil). Tek INA219 (A0 lehimsiz → 0x40) hangi hatta takılıysa onun adresine 0x40 yazın:
+//   PV hattı (panel + → Vin+, Vin− → elektrolizör +)  → INA_PV_ADDR 0x40, INA_FC_ADDR 0x00   ← şu an (15.12.2026)
+//   yakıt hücresi (YH + → Vin+, Vin− → yük +)          → INA_FC_ADDR 0x40, INA_PV_ADDR 0x00
+// İkinci INA219 (A0 lehimli → 0x41) eklenince ikisi birden kullanılabilir.
+#define INA_FC_ADDR 0x00
+#define INA_PV_ADDR 0x40
 const uint8_t  INA_SAMPLES   = 10;      // her ölçümde 10 okumanın ortalaması
 const float    I_ZERO_A      = 0.001;   // 1 mA'in altı 0 sayılır (gürültü)
 const uint8_t  FAN_MAX_PCT   = 55;      // 5 V × %55 ≈ 2,75 V ortalama: setin fanı en çok 3 V
@@ -277,7 +279,7 @@ void setup() {
   // kalibrasyon 32 V, 2 A (0,1 Ω şönt)
   okFC = INA_FC_ADDR && i2cHas(INA_FC_ADDR) && inaFC.begin(); if (okFC) inaFC.setCalibration_32V_2A();
   okPV = INA_PV_ADDR && i2cHas(INA_PV_ADDR) && inaPV.begin(); if (okPV) inaPV.setCalibration_32V_2A();
-  Serial.printf("INA219 yakit hucresi (0x%02X): %s\n", INA_FC_ADDR, okFC ? "var" : "YOK");
+  if (INA_FC_ADDR) Serial.printf("INA219 yakit hucresi (0x%02X): %s\n", INA_FC_ADDR, okFC ? "var" : "YOK");
   if (INA_PV_ADDR) Serial.printf("INA219 PV (0x%02X): %s\n", INA_PV_ADDR, okPV ? "var" : "YOK");
   else Serial.println("INA219 PV: ayarda kapali (PV ikizde simulasyonda kalir)");
 

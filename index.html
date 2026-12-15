@@ -2301,8 +2301,8 @@ function renderLivePanel() {
     <label class="chk"><input type="checkbox" id="liveUse" ${LIVE.use ? "checked" : ""}> <span>${T.use}</span></label>
     <div class="live-read"><span></span><span class="lh">U (V)</span><span class="lh">I (A)</span><span class="lh">P (W)</span>
       ${d && d.pv_v == null && d.pv_i == null ? `<span>${T.pv}</span><span class="lh" style="grid-column:span 3;text-align:left">${T.pvSim}</span>` : row(T.pv, f(d && d.pv_v, 2), f(d && d.pv_i, 3), f(d && d.pv_p, 2))}
-      ${row(T.fc, f(d && d.fc_v, 3), f(d && d.fc_i, 4), f(d && d.fc_p, 4))}</div>
-    <div class="field"><span>${T.cells}</span><select id="liveCells">${[["1", T.c1], ["s", T.cs], ["p", T.cp]].map(([v, l]) => `<option value="${v}"${(liveCfg.fcCells || "1") === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+      ${d && d.fc_v == null && d.fc_i == null ? `<span>${T.fc}</span><span class="lh" style="grid-column:span 3;text-align:left">${T.pvSim}</span>` : row(T.fc, f(d && d.fc_v, 3), f(d && d.fc_i, 4), f(d && d.fc_p, 4))}</div>
+    ${d && d.fc_i == null ? "" : `<div class="field"><span>${T.cells}</span><select id="liveCells">${[["1", T.c1], ["s", T.cs], ["p", T.cp]].map(([v, l]) => `<option value="${v}"${(liveCfg.fcCells || "1") === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>`}
     ${d && d.fc_v != null ? (() => { const Im = d.fc_i || 0, Um = liveFcModel(Im), df = (d.fc_v - Um) * 1000, a = Math.abs(df);
       const k = a < 30 ? "ok" : a < 80 ? "warn" : "bad";
       return `<div class="live-cmp ${k}">${T.model(num(Um, 3), num(Im * 1000, 1))} · ${T.diff} <b>${df > 0 ? "+" : ""}${num(df, 0)} mV</b> <span>(${k === "ok" ? T.cmpOk : k === "warn" ? T.cmpWarn : T.cmpBad})</span></div>`; })() : ""}
