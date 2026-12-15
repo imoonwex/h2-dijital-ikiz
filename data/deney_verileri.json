@@ -168,7 +168,41 @@
     "durum": "önceki seri: akım ölçülmedi (I = U/R); aynı akımda 01.12.2026 serisinden 30–70 mV düşük. Model artık 01.12.2026 serisine dayanıyor."
   },
   "pv_panel_olcum": {
+    "tarih": "15.12.2026",
+    "aciklama": "Setin PV paneli (4 seri sütun × 4 paralel parça = elektriksel olarak 4 hücre) LP3-2 halojen spot (1,5 kW) en yüksek kademede. I–V: INA219 (0x40, gerilim = bus + shunt = panel ucu, 10 okuma ortalaması), yük 377 yük modülünün direnç soketleri (açık → 100 … 0,3 Ω, her kademede ≈ 30 s). Kısa devre akımı: INA219 çıkarılıp multimetrenin 10A soketi doğrudan panel uçlarına. Sıcaklık: panelin arkasında 2 × DS18B20 (ortalama). Işık: lüksmetre 5 nokta, ölçümün başında ve sonunda. Aynı gün aynı düzende elektrolizör ölçümü de yapıldı (elektrolizor_dusuk_akim_olcum).",
+    "hucreli_yuzey_cm": [15.5, 17],
+    "isik_W_m2": {
+      "basta": { "sol_ust": 475.5, "sag_ust": 508, "orta": 595.2, "sol_alt": 514, "sag_alt": 522 },
+      "sonda": { "sol_ust": 480, "sag_ust": 516, "orta": 590, "sol_alt": 512, "sag_alt": 535.5 },
+      "ortalama": 524.8
+    },
+    "Isc_A": 1.002,
+    "sutunlar": ["R_ohm", "U_V", "I_A", "P_W", "T_arka_C"],
+    "olcumler": [
+      ["open", 2.151, 0, 0, 34.2],
+      [100, 2.121, 0.0204, 0.0434, 34.5],
+      [50, 2.095, 0.0428, 0.0897, 34.5],
+      [20, 2.029, 0.0944, 0.1916, 34.9],
+      [10, 1.951, 0.1711, 0.3338, 35.2],
+      [5, 1.794, 0.3067, 0.5502, 35.5],
+      [3, 1.698, 0.3847, 0.6532, 35.9],
+      [2, 1.581, 0.4813, 0.7607, 36.1],
+      [1, 1.355, 0.6516, 0.8830, 36.5],
+      [0.5, 1.168, 0.7693, 0.8990, 36.6],
+      [0.3, 1.095, 0.7988, 0.8750, 36.9],
+      ["kisa_devre", 0, 1.002, 0, null]
+    ],
+    "model": {
+      "denklem": "I = Iph − I0·(exp((U + I·Rs)/a) − 1) − (U + I·Rs)/Rsh, a = n·Ns·kT/q; sıcaklık bağımlılığı index.html pvAt()",
+      "Ns": 4, "n": 1.7, "Iph_1000_A": 1.969, "I0_25C_A": 2.711e-6, "Rs_ohm": 0.873, "Rsh_ohm": 24.07,
+      "RMSE_mA": 3.5,
+      "kablo_panel_elektrolizor_ohm": 1.1,
+      "not": "1000 W/m², 25 °C'de model: Voc ≈ 2,35 V, Isc ≈ 1,87 A, Pmpp ≈ 1,36 W. Ölçülen en yüksek güç 0,899 W (0,5 Ω), FF ≈ 0,42, verim ≈ %6,5 (525 W/m², 263,5 cm²)."
+    }
+  },
+  "pv_panel_olcum_08_12": {
     "tarih": "08.12.2026",
+    "not": "ARŞİV: farklı ışık dağılımı/düzenekte ölçüldü, 15.12.2026 ölçümüyle uyuşmadı; ikizde kullanılmıyor (kullanıcı kararı).",
     "aciklama": "Setin PV paneli (4 seri sütun × 4 paralel parça = elektriksel olarak 4 hücre) LP3-2 halojen spot (1,5 kW, AC 220–230 V) altında, spotun en yüksek kademesinde. I–V: INA219 (0x40, gerilim = bus + shunt, 10 okuma ortalaması), yük 377 yük modülü (açık → 100 … 0,3 Ω). Kısa devre akımı: multimetrenin 10A soketi doğrudan panel uçlarına. Sıcaklık: panelin arkasında 2 × DS18B20 (ortalama). Işık: lüksmetre, 5 nokta. Düşük kademeler kullanılmadı: kısılan halojenin ışığı kızılötesine kayıyor, lüksmetre ≈ 337 W/m² gösterirken panel ≈ 10 mA verdi.",
     "hucreli_yuzey_cm": [15.5, 17],
     "isik_W_m2": { "sol_ust": 724.5, "sag_ust": 630, "orta": 770.7, "sol_alt": 681.2, "sag_alt": 640.1, "ortalama": 689.3 },
@@ -217,8 +251,8 @@
       "E_V": 1.2927, "b_V": 0.0152, "I0_A": 1e-6, "R_ohm": 0.6572, "RMSE_mV": 4.3,
       "not": "İkiz 0,25 A'in altında bu modeli, 0,5 A'in üstünde laboratuvar gruplarının modelini (≈ 2,4 V) kullanır, arası yumuşak geçiş. Bu eğri uzatılınca 0,5 A'de ≈ 1,82 V çıkıyor, laboratuvar grupları ≈ 2,4 V okumuş (güç kaynağı ekranı, 0,1 V çözünürlük olabilir): 0,3–2 A elektrolizör uçlarından ölçülerek çözülmeli."
     },
-    "kablo_direnci_ohm": 1.06,
-    "panel_elektrolizor_dogrudan_08_12": {
+    "kablo_direnci_ohm": 1.1,
+    "panel_elektrolizor_dogrudan_08_12_arsiv": {
       "aciklama": "08.12.2026, aynı spot koşulu (689 W/m²), panel → INA219 → elektrolizör doğrudan, oturmuş değer (≈ 5 dk). Gaz çıkışı görüldü. Sonra devre açılınca panel 2,043 V.",
       "I_A": 0.1816, "U_panel_V": 1.855, "U_elektrolizor_V": 1.66, "T_arka_C": 35.2
     }
