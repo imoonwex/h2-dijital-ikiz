@@ -249,7 +249,8 @@
     "model": {
       "denklem": "U = E + b·ln(1 + I/I0) + R·I (ısınmış; index.html vElLo)",
       "E_V": 1.2927, "b_V": 0.0152, "I0_A": 1e-6, "R_ohm": 0.6572, "RMSE_mV": 4.3,
-      "not": "İkiz 0,25 A'in altında bu modeli, 0,5 A'in üstünde laboratuvar gruplarının modelini (≈ 2,4 V) kullanır, arası yumuşak geçiş. Bu eğri uzatılınca 0,5 A'de ≈ 1,82 V çıkıyor, laboratuvar grupları ≈ 2,4 V okumuş (güç kaynağı ekranı, 0,1 V çözünürlük olabilir): 0,3–2 A elektrolizör uçlarından ölçülerek çözülmeli."
+      "not": "İkiz bu denklemi bütün akımlarda kullanır. 0,213 A üstü ÖLÇÜLMEDİ; denklem uzatıldı (model tahmini): 0,5 A ≈ 1,82 V, 1 A ≈ 2,16 V, 2 A ≈ 2,83 V; belirsizlik 0,5–1 A ±0,05 V, 2 A ≈ ±0,2 V.",
+      "yuksek_akim_guc_kaynagi_notu": "Laboratuvar gruplarında (0,5–2 A) gerilim eski güç kaynağının ekranından okundu, her akımda ≈ 2,4 V; yeniden denendiğinde de aynı değer okundu. Ekran kaynağın kendi çıkışını gösterir (kablo düşümü dahil, 0,1 V), güvenilir bulunmadı ve modelde kullanılmıyor. Kesin değer için multimetreyle elektrolizör uçlarından ölçülmeli."
     },
     "kablo_direnci_ohm": 1.1,
     "panel_elektrolizor_dogrudan_08_12_arsiv": {
