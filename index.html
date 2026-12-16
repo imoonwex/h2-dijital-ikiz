@@ -252,6 +252,17 @@ label.chk { display: flex; gap: 6px; align-items: center; font-size: .88rem; col
 .ls-body p, .ls-body ul { margin: 0; }
 .ls-body ul { padding-left: 20px; display: grid; gap: 4px; }
 .ls-of { font-size: .8rem; color: var(--muted); }
+/* video dersler: sol listede ve ilgili derste */
+.ls-toc .ls-vh { margin-top: 12px; }
+.ls-toc button.ls-vid { display: grid; grid-template-columns: 76px 1fr; gap: 8px; align-items: center; border-color: var(--line); background: var(--surface); padding: 6px; }
+.ls-toc button.ls-vid:hover { border-color: var(--accent); background: var(--surface-2); }
+.ls-vid img { width: 76px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; display: block; }
+.ls-vid .vt { display: grid; gap: 1px; font-size: .84rem; line-height: 1.3; }
+.ls-vid .vt small { color: var(--muted); font-size: .74rem; }
+.ls-vlinks { display: flex; flex-wrap: wrap; gap: 8px; }
+.ls-vlinks button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 5px 12px 5px 5px; font: 600 .86rem var(--font-body); cursor: pointer; }
+.ls-vlinks button:hover { border-color: var(--accent); }
+.ls-vlinks img { width: 44px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 999px; }
 .ls-short { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); padding: 10px 14px; border-radius: 0 8px 8px 0; }
 .ls-formula { font-family: var(--font-data); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; }
 .ls-ex { border: 1px solid color-mix(in srgb, var(--ok) 50%, var(--line)); background: color-mix(in srgb, var(--ok) 7%, transparent); border-radius: 8px; padding: 10px 14px; }
@@ -2801,9 +2812,15 @@ $("#tp5").addEventListener("click", (e) => {
 /* ---------- konu anlatımı ----------
    Başlangıç rehberi (numarasız, LESSONS[0], guide: true) + 8 kısa ders. Her ders: özet kutusu, anlatım, çizim (SVG, modelden hesaplanır), bu düzenekten örnek,
    formül kutusu ve "Simülasyonda dene" düğmesi. Metinler LS_TXT ve LESSONS içinde (tr/en). */
+// Video dersler (videolar/): sistemin nasıl çalıştığını anlatan animasyonlar; anlatım ve altyazı Türkçe.
+const LS_VIDS = [
+  { src: "videolar/bolum1-gunes-enerjisini-depolamak.mp4", poster: "videolar/bolum1-kapak.jpg", dur: "2:20",
+    tr: { t: "Bölüm 1", s: "Güneş enerjisini hidrojenle depolamak" }, en: { t: "Part 1", s: "Storing solar energy as hydrogen (in Turkish)" } },
+  { src: "videolar/bolum2-hidrojenden-elektrige.mp4", poster: "videolar/bolum2-kapak.jpg", dur: "2:28",
+    tr: { t: "Bölüm 2", s: "Hidrojenden yeniden elektriğe" }, en: { t: "Part 2", s: "From hydrogen back to electricity (in Turkish)" } }];
 const LS_TXT = {
-  tr: { toc: "Dersler", short: "Kısaca", ex: "Bu düzenekte", f: "Formül", tryIt: "Simülasyonda dene", prev: "← Önceki", next: "Sonraki →", of: (i, n) => `Ders ${i} / ${n}`, guide: "Başlangıç rehberi", quick: "Hızlı başlat: ilk ölçümü al" },
-  en: { toc: "Lessons", short: "In short", ex: "In this setup", f: "Formula", tryIt: "Try it in the simulation", prev: "← Previous", next: "Next →", of: (i, n) => `Lesson ${i} of ${n}`, guide: "Getting started guide", quick: "Quick start: take a first measurement" },
+  tr: { toc: "Dersler", short: "Kısaca", ex: "Bu düzenekte", f: "Formül", tryIt: "Simülasyonda dene", prev: "← Önceki", next: "Sonraki →", of: (i, n) => `Ders ${i} / ${n}`, guide: "Başlangıç rehberi", quick: "Hızlı başlat: ilk ölçümü al", vids: "🎬 Video dersler", vidOf: "Bu konunun videosu" },
+  en: { toc: "Lessons", short: "In short", ex: "In this setup", f: "Formula", tryIt: "Try it in the simulation", prev: "← Previous", next: "Next →", of: (i, n) => `Lesson ${i} of ${n}`, guide: "Getting started guide", quick: "Quick start: take a first measurement", vids: "🎬 Video lessons", vidOf: "Video for this topic" },
 };
 let lsIdx = 0;
 const L = (tr, en) => (lang === "en" ? en : tr);
@@ -2961,7 +2978,7 @@ const LESSONS = [
         `At full light (≈ ${Math.round(levelG(NLV))} W/m²) the 6-cell panel drives the electrolyzer with ${n2(Im)} A. The manufacturer's 4-cell panel (V<sub>oc</sub> ≈ 2.2 V) gives only ${n2(Ir)} A under the same light, because its operating point sits very close to its own V<sub>oc</sub>.`); },
     f: () => `I = I<sub>ph</sub> − I<sub>0</sub>·(e<sup>V/(n·V<sub>t</sub>·N<sub>s</sub>)</sup> − 1) &nbsp;·&nbsp; P = U·I`,
     a: () => { setLevel(NLV); setPv(S.pv === "r" ? "m" : "r"); } },
-  { ic: "💧", t: () => L("Elektroliz ve Faraday yasası", "Electrolysis and Faraday's law"),
+  { ic: "💧", vid: [0], t: () => L("Elektroliz ve Faraday yasası", "Electrolysis and Faraday's law"),
     s: () => L("Elektrolizör elektrikle suyu hidrojen ve oksijene ayırır. Üretilen hidrojen miktarı yalnızca akıma ve süreye bağlıdır: her H₂ molekülü için 2 elektron gerekir.", "The electrolyzer uses electricity to split water into hydrogen and oxygen. The amount of hydrogen depends only on current and time: each H₂ molecule needs 2 electrons."),
     b: () => L(`<p>Düzenekteki elektrolizör bir <b>PEM</b> (proton geçirgen membran) hücresidir. İki elektrotun arasında yalnızca H⁺ iyonlarını geçiren ince bir membran vardır.</p>
       <ul><li><b>Anotta (+)</b> su ayrışır: oksijen gazı, H⁺ iyonları ve elektronlar oluşur.</li>
@@ -2993,7 +3010,7 @@ const LESSONS = [
       `At full light the electrolyzer makes ≈ 13.8 mL of H₂ per minute. The series fuel cell driving the motor uses ≈ ${n2(fcH2("s", "motor"), 1)} mL per minute, so storage fills. With a 0.3 Ω load it uses ≈ ${n2(fcH2("s", 0.3), 0)} mL per minute and storage empties fast.`),
     f: () => `2H₂O → 2H₂ + O₂ &nbsp;·&nbsp; V<sub>H₂</sub> : V<sub>O₂</sub> = 2 : 1`,
     a: () => { toggleValve(); } },
-  { ic: "⚡", t: () => L("Yakıt hücresi", "The fuel cell"),
+  { ic: "⚡", vid: [1], t: () => L("Yakıt hücresi", "The fuel cell"),
     s: () => L("Yakıt hücresi elektrolizin tersidir: hidrojen ve oksijeni birleştirip su ve elektrik üretir. Bir hücre ≈ 1 V verir; çekilen akım arttıkça gerilimi düşer.", "A fuel cell is electrolysis in reverse: it combines hydrogen and oxygen into water and electricity. One cell gives ≈ 1 V; its voltage drops as more current is drawn."),
     b: () => L(`<p>Yakıt hücresi de bir PEM hücresidir, ama tepkime ters yönde işler:</p>
       <ul><li><b>Anotta</b> hidrojen H⁺ iyonlarına ve elektronlara ayrılır.</li>
@@ -3045,7 +3062,7 @@ const LESSONS = [
     e: () => fcTable([["s", 10], ["s", 2], ["s", 1], ["s", 0.5], ["s", 0.4], ["s", 0.3]]),
     f: () => `I = U / R &nbsp;·&nbsp; P = U · I = U² / R &nbsp;·&nbsp; P<sub>max</sub> ⇔ R<sub>${L("yük", "load")}</sub> ≈ R<sub>${L("iç", "int")}</sub>`,
     a: () => { setConn("s"); S.valve = true; $("#btnIvSweep").click(); } },
-  { ic: "📉", t: () => L("Verim", "Efficiency"),
+  { ic: "📉", vid: [0, 1], t: () => L("Verim", "Efficiency"),
     s: () => L("Verim, istenen çıktı enerjisinin giren enerjiye oranıdır. Zincirdeki verimler çarpılır; bu yüzden güneşten yakıt hücresine kadar enerjinin yalnızca ≈ %3–4'ü elektrik olarak geri alınır.", "Efficiency is the useful output energy divided by the input energy. The efficiencies along the chain multiply, so only ≈ 3–4% of the sunlight comes back as electricity from the fuel cell."),
     b: () => L(`<p>Her dönüşümün kendi verimi vardır:</p>
       <ul><li><b>Güneş paneli:</b> η<sub>PV</sub> = P<sub>elektrik</sub> / (G · A). Işığın çoğu ısıya dönüşür; bu düzenekte ≈ %12.</li>
@@ -3115,11 +3132,13 @@ function showSpot(sel) {
 function renderLessons() {
   const T = LS_TXT[lang] || LS_TXT.tr, Ls = LESSONS[lsIdx];
   $("#tp6").innerHTML = `<div class="ls">
-    <nav class="ls-toc" aria-label="${T.toc}"><b>${T.toc}</b>${LESSONS.map((x, i) => `<button type="button" data-ls="${i}" class="${i === lsIdx ? "on" : ""}"><span>${x.ic}</span> ${x.guide ? "" : i + ". "}${x.t()}</button>`).join("")}</nav>
+    <nav class="ls-toc" aria-label="${T.toc}"><b>${T.toc}</b>${LESSONS.map((x, i) => `<button type="button" data-ls="${i}" class="${i === lsIdx ? "on" : ""}"><span>${x.ic}</span> ${x.guide ? "" : i + ". "}${x.t()}</button>`).join("")}
+      <b class="ls-vh">${T.vids}</b>${LS_VIDS.map((v, i) => `<button type="button" class="ls-vid" data-vid="${i}"><img src="${v.poster}" alt="" loading="lazy"><span class="vt">${v[lang].t}<small>${v[lang].s} · ${v.dur}</small></span></button>`).join("")}</nav>
     <article class="ls-body">
       <p class="ls-of">${Ls.guide ? T.guide : T.of(lsIdx, LESSONS.length - 1)}</p>
       <h3>${Ls.ic} ${Ls.t()}</h3>
       <div class="ls-short"><b>${T.short}:</b> ${Ls.s()}</div>
+      ${Ls.vid ? `<div class="ls-vlinks"><span class="ls-of" style="align-self:center">${T.vidOf}:</span>${Ls.vid.map((i) => `<button type="button" data-vid="${i}"><img src="${LS_VIDS[i].poster}" alt="">▶ ${LS_VIDS[i][lang].t}: ${LS_VIDS[i][lang].s} · ${LS_VIDS[i].dur}</button>`).join("")}</div>` : ""}
       <div class="ls-fig">${Ls.d()}</div>
       ${Ls.b()}
       ${Ls.f ? `<div class="ls-formula"><b>${T.f}:</b> ${Ls.f()}</div>` : ""}
@@ -3139,6 +3158,7 @@ $("#tp6").addEventListener("click", (e) => {
   else if (b.id === "lsNext" && lsIdx < LESSONS.length - 1) { lsIdx++; renderLessons(); $("#tp6").scrollIntoView({ block: "start" }); }
   else if (b.id === "lsTry") { const L0 = LESSONS[lsIdx]; L0.a(); if (!L0.noScroll) goStage(); }
   else if (b.dataset.show) showSpot(b.dataset.show);
+  else if (b.dataset.vid) { const v = LS_VIDS[+b.dataset.vid]; playVid(v.src, `${v[lang].t}: ${v[lang].s}`); }
 });
 
 function setCh(c) { S.ch = c; $("#chPV").classList.toggle("on", c === "pv"); $("#chFC").classList.toggle("on", c === "fc"); updateUi(); }
@@ -3185,11 +3205,13 @@ $("#btnHelp").addEventListener("click", () => {
 /* ---------- tanıtım videosu (seçili dile göre TR/EN) ---------- */
 const VIDS = { tr: "H2_Dijital_Ikiz_Kisa_30sn_TR.mp4", en: "H2_Digital_Twin_Short_30s_EN.mp4" };
 const vidDlg = $("#vidDlg"), vidEl = $("#vidEl");
-$("#btnVid").addEventListener("click", () => {
-  if (vidEl.getAttribute("src") !== VIDS[lang]) vidEl.src = VIDS[lang];
+function playVid(src, title) {
+  $("#vidTitle").textContent = title;
+  if (vidEl.getAttribute("src") !== src) vidEl.src = src;
   if (vidDlg.showModal) vidDlg.showModal(); else vidDlg.setAttribute("open", "");
   vidEl.play().catch(() => {});
-});
+}
+$("#btnVid").addEventListener("click", () => playVid(VIDS[lang], t("vidTitle")));
 $("#vidClose").addEventListener("click", () => vidDlg.close());
 vidDlg.addEventListener("click", (e) => { if (e.target === vidDlg) vidDlg.close(); });   // pencere dışına tıklayınca kapan
 vidDlg.addEventListener("close", () => vidEl.pause());
