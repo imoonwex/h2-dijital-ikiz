@@ -219,36 +219,70 @@ void publish() {
 }
 
 // ---------------- ekran ----------------
+// 128×64, iki renkli: üst 16 satır sarı (başlık, bağlantı, varsa uyarı), altı mavi (ölçümler).
+// İki DS18B20 de panelin arkasında (16.12.2026): ekrandaki sıcaklık ikisinin ortalamasıdır.
+static void printRight(const char* s, int16_t y, uint8_t size) {
+  oled.setTextSize(size); oled.setCursor(128 - (int16_t)strlen(s) * 6 * size, y); oled.print(s);
+}
+static void fmtV(char* b, size_t n, float v) { if (isnan(v)) snprintf(b, n, "--V"); else snprintf(b, n, "%.2fV", v); }
+static void fmtI(char* b, size_t n, float i) {
+  if (isnan(i)) snprintf(b, n, "--mA"); else if (i < 1.0f) snprintf(b, n, "%.0fmA", i * 1000); else snprintf(b, n, "%.2fA", i);
+}
+static void fmtP(char* b, size_t n, float p) {
+  if (isnan(p)) snprintf(b, n, "--mW"); else if (p < 1.0f) snprintf(b, n, "%.0fmW", p * 1000); else snprintf(b, n, "%.2fW", p);
+}
+// büyük sıcaklık, sağa yaslı: "36.5" + derece halkası + "C"
+static void bigTemp(float t, int16_t y) {
+  char b[10];
+  if (isnan(t)) { printRight("--C", y, 2); return; }
+  snprintf(b, sizeof(b), "%.1f", t);
+  int16_t w = strlen(b) * 12, x = 128 - w - 6 - 12;
+  oled.setTextSize(2); oled.setCursor(x, y); oled.print(b);
+  oled.drawCircle(x + w + 2, y + 2, 2, SSD1306_WHITE);
+  oled.setCursor(x + w + 6, y); oled.print("C");
+}
+static float panelTemp() {
+  if (!isnan(tFC) && !isnan(tEL)) return (tFC + tEL) / 2;
+  return isnan(tFC) ? tEL : tFC;
+}
 void drawOled() {
   if (!okOled) return;
-  char l[24];
-  oled.clearDisplay(); oled.setTextSize(1); oled.setTextColor(SSD1306_WHITE);
-  // sarı bölge (0–15): bağlantı ve fan durumu
-  oled.setCursor(0, 0);
-  oled.print(WiFi.status() == WL_CONNECTED ? "WiFi OK " : "WiFi -- ");
-  oled.print(mqtt.connected() ? "MQTT OK" : "MQTT --");
-  if (!INA_PV_ADDR) {
-    // yalnızca yakıt hücresi ölçülüyor: büyük gösterim (mavi bölge 16–63)
-    oled.setCursor(0, 8); oled.print("YAKIT HUCRESI");
-    if (!okFC) { oled.setCursor(0, 30); oled.print("INA219 YOK (0x40?)"); oled.display(); return; }
-    oled.setTextSize(2);
-    snprintf(l, sizeof(l), "%.3f V", isnan(fc.v) ? 0 : fc.v); oled.setCursor(0, 18); oled.print(l);
-    snprintf(l, sizeof(l), "%.1f mA", isnan(fc.i) ? 0 : fc.i * 1000); oled.setCursor(0, 36); oled.print(l);
-    oled.setTextSize(1);
-    snprintf(l, sizeof(l), "P %.1f mW", isnan(fc.p) ? 0 : fc.p * 1000); oled.setCursor(0, 56); oled.print(l);
-    if (nWarn) { oled.setCursor(72, 56); oled.print("! uyari"); }
-    else if (!isnan(tFC)) { snprintf(l, sizeof(l), "%.1fC", tFC); oled.setCursor(92, 56); oled.print(l); }
-    oled.display(); return;
+  char a[16], b[16], l[24];
+  const bool pvMode = INA_PV_ADDR != 0;
+  const Line& m = pvMode ? pv : fc;          // büyük gösterilen hat
+  const bool okM = pvMode ? okPV : okFC;
+  oled.clearDisplay(); oled.setTextColor(SSD1306_WHITE);
+  // --- sarı bölge: başlık, bağlantı durumu, uyarı (yalnızca varsa) ---
+  oled.setTextSize(1); oled.setCursor(0, 0); oled.print(pvMode ? "PV PANEL" : "YAKIT HUCRESI");
+  const bool wifi = WiFi.status() == WL_CONNECTED, mq = mqtt.connected();
+  printRight(wifi && mq ? "CANLI" : !wifi ? "WiFi --" : "MQTT --", 0, 1);
+  if (nWarn) {
+    snprintf(l, sizeof(l), "! %s", warn[0].c_str()); l[nWarn > 1 ? 17 : 21] = 0;
+    oled.setTextSize(1); oled.setCursor(0, 8); oled.print(l);
+    if (nWarn > 1) { snprintf(a, sizeof(a), "+%u", (unsigned)(nWarn - 1)); printRight(a, 8, 1); }
   }
-  snprintf(l, sizeof(l), "Fan %-4s %3u%%", fanModeName(), fanPct); oled.setCursor(0, 8); oled.print(l);
-  // mavi bölge (16–63): ölçümler
-  snprintf(l, sizeof(l), "PV %4.2fV %5.3fA", isnan(pv.v) ? 0 : pv.v, isnan(pv.i) ? 0 : pv.i); oled.setCursor(0, 18); oled.print(l);
-  snprintf(l, sizeof(l), "   %5.2fW", isnan(pv.p) ? 0 : pv.p); oled.setCursor(0, 27); oled.print(l);
-  snprintf(l, sizeof(l), "YH %4.2fV %5.3fA", isnan(fc.v) ? 0 : fc.v, isnan(fc.i) ? 0 : fc.i); oled.setCursor(0, 37); oled.print(l);
-  oled.setCursor(0, 46);
-  if (isnan(tFC)) oled.print("T yh --.-"); else { snprintf(l, sizeof(l), "T yh %4.1f", tFC); oled.print(l); }
-  if (isnan(tEL)) oled.print(" el --.-C"); else { snprintf(l, sizeof(l), " el %4.1fC", tEL); oled.print(l); }
-  oled.setCursor(0, 56); oled.print(nWarn ? ("! " + warn[0]).c_str() : "Uyari yok");
+  // --- mavi bölge ---
+  if (!okM) {
+    oled.setTextSize(1); oled.setCursor(0, 28); oled.print("INA219 bulunamadi");
+    oled.setCursor(0, 40); oled.print("adres / SDA-SCL?"); oled.display(); return;
+  }
+  // büyük: gerilim + akım, güç (V × I) + panel sıcaklığı
+  fmtV(a, sizeof(a), m.v); oled.setTextSize(2); oled.setCursor(0, 16); oled.print(a);
+  fmtI(b, sizeof(b), m.i); printRight(b, 16, 2);
+  fmtP(a, sizeof(a), (isnan(m.v) || isnan(m.i)) ? NAN : m.v * m.i); oled.setTextSize(2); oled.setCursor(0, 33); oled.print(a);
+  bigTemp(panelTemp(), 33);
+  // küçük: elektrolizör (PV hattının yük ucu, aynı akım) ve yakıt hücresi
+  oled.setTextSize(1);
+  if (pvMode) {
+    fmtV(a, sizeof(a), pv.vl); fmtP(b, sizeof(b), (isnan(pv.vl) || isnan(pv.i)) ? NAN : pv.vl * pv.i);
+    snprintf(l, sizeof(l), "EL %-7s %s", a, b); oled.setCursor(0, 49); oled.print(l);
+    if (okFC) { fmtV(a, sizeof(a), fc.v); fmtI(b, sizeof(b), fc.i); snprintf(l, sizeof(l), "YH %-7s %s", a, b); }
+    else snprintf(l, sizeof(l), "YH olculmuyor");
+    oled.setCursor(0, 57); oled.print(l);
+  } else {
+    snprintf(l, sizeof(l), "EL olculmuyor"); oled.setCursor(0, 49); oled.print(l);
+    snprintf(l, sizeof(l), "(sicaklik: panel)"); oled.setCursor(0, 57); oled.print(l);
+  }
   oled.display();
 }
 
