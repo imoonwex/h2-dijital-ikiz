@@ -9,7 +9,7 @@
 <!-- sekme simgesi ve paylaşım önizlemesi (WhatsApp, LinkedIn, X …) -->
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0b2f57">
+<meta name="theme-color" content="#0c3a2a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="H2 Dijital İkiz">
 <meta property="og:title" content="Güneş-Hidrojen Dijital İkizi">
@@ -29,19 +29,19 @@
 <style>
 /* Layout: lab bench — the instrument rack is the hero (left), operator console on the right, analysis tabs below */
 :root {
-  --bg: #eef1f4;
+  --bg: #edf3ef;
   --surface: #ffffff;
-  --surface-2: #f5f7f9;
-  --fg: #14202b;
-  --muted: #586877;
-  --line: #d3dae1;
-  --accent: #0a5cad;
+  --surface-2: #f4f8f5;
+  --fg: #13241b;
+  --muted: #55695e;
+  --line: #d0ddd5;
+  --accent: #0b7a4f;
   --accent-fg: #ffffff;
-  --band: #0b2f57;
+  --band: #0c3a2a;
   --band-fg: #ffffff;
   --pv: #4a4fc4;
-  --stage: #dfe6ec;
-  --stage-line: #cbd4dc;
+  --stage: #dce7e0;
+  --stage-line: #c8d7cd;
   --h2: #138fb4;
   --o2: #cf5530;
   --sun: #e6a300;
@@ -54,16 +54,16 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e141b; --surface: #16202b; --surface-2: #1b2734; --fg: #e3eaf0; --muted: #94a4b3;
-    --line: #2b3a48; --accent: #5aa7f2; --accent-fg: #06121e; --band: #0a1d33; --band-fg: #ffffff; --pv: #9ea3ff;
-    --stage: #18232e; --stage-line: #223040; --h2: #4cc6ea; --o2: #f08a63; --sun: #ffc23d;
+    --bg: #0c1510; --surface: #132019; --surface-2: #192a21; --fg: #e2eee7; --muted: #91a99b;
+    --line: #273e31; --accent: #4cd59a; --accent-fg: #03140c; --band: #0a2419; --band-fg: #ffffff; --pv: #9ea3ff;
+    --stage: #14231b; --stage-line: #1e3227; --h2: #4cc6ea; --o2: #f08a63; --sun: #ffc23d;
     --ok: #5cc27a; --warn: #e0a64a; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e141b; --surface: #16202b; --surface-2: #1b2734; --fg: #e3eaf0; --muted: #94a4b3;
-  --line: #2b3a48; --accent: #5aa7f2; --accent-fg: #06121e; --band: #0a1d33; --band-fg: #ffffff; --pv: #9ea3ff;
-  --stage: #18232e; --stage-line: #223040; --h2: #4cc6ea; --o2: #f08a63; --sun: #ffc23d;
+  --bg: #0c1510; --surface: #132019; --surface-2: #192a21; --fg: #e2eee7; --muted: #91a99b;
+  --line: #273e31; --accent: #4cd59a; --accent-fg: #03140c; --band: #0a2419; --band-fg: #ffffff; --pv: #9ea3ff;
+  --stage: #14231b; --stage-line: #1e3227; --h2: #4cc6ea; --o2: #f08a63; --sun: #ffc23d;
   --ok: #5cc27a; --warn: #e0a64a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -418,7 +418,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .menu-row { display: grid; gap: 6px; }
 .menu-row > span { font: 600 .78rem var(--font-display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .hdr-actions button.hdr-main { background: #ffffff; color: var(--band); border-color: #ffffff; }
-.hdr-actions button.hdr-main:hover { background: #e8f1fb; }
+.hdr-actions button.hdr-main:hover { background: #e4f3ea; }
 /* tanıtım videosu penceresi */
 .hdr-actions { flex-wrap: wrap; }
 .vid-dlg { width: min(960px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); overflow: hidden; }
@@ -436,7 +436,7 @@ footer.wrap { padding-block: 0 28px; color: var(--muted); font-size: .8rem; }
 .led-u { font: 600 18px var(--font-display); fill: #31404d; }
 .chan { cursor: pointer; }
 .chan rect { fill: #e7ecf1; stroke: #9aa6b2; }
-.chan.on rect { fill: #0a5cad; stroke: #0a5cad; }
+.chan.on rect { fill: var(--accent); stroke: var(--accent); }
 .chan text { font: 600 11px var(--font-body); fill: #31404d; pointer-events: none; }
 .chan.on text { fill: #ffffff; }
 .valve { cursor: pointer; }
@@ -530,10 +530,10 @@ footer.wrap { padding-block: 0 28px; color: var(--muted); font-size: .8rem; }
             <line id="ray3" x1="42" y1="464" x2="140" y2="464" marker-end="url(#mRay)"/>
             <line id="ray4" x1="42" y1="476" x2="140" y2="476" marker-end="url(#mRay)"/>
           </g>
-          <path id="angArc" d="" fill="none" stroke="#0a5cad" stroke-width="1.6"/>
-          <text id="angSym" x="0" y="0" class="lbl-tick" style="fill:#0a5cad;font-weight:700">θ</text>
+          <path id="angArc" d="" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/>
+          <text id="angSym" x="0" y="0" class="lbl-tick" style="fill:var(--accent);font-weight:700">θ</text>
           <g id="angPanel">
-            <line x1="150" y1="452" x2="114" y2="452" stroke="#0a5cad" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <line x1="150" y1="452" x2="114" y2="452" style="stroke:var(--accent)" stroke-width="1.4" stroke-dasharray="4 3"/>
             <line x1="150" y1="412" x2="150" y2="492" stroke="#1d2c4c" stroke-width="7" stroke-linecap="round"/>
             <line x1="153" y1="414" x2="153" y2="490" stroke="#9aa6b2" stroke-width="2" stroke-linecap="round"/>
           </g>
