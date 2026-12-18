@@ -112,6 +112,8 @@ main.wrap { padding-block: 18px 40px; display: grid; gap: 18px; }
 .meter span.on { background: var(--sun); }
 .lvl-info { display: flex; justify-content: space-between; gap: 8px; font-size: .9rem; color: var(--muted); flex-wrap: wrap; }
 .lvl-info b { color: var(--fg); font-family: var(--font-data); font-weight: 400; font-size: 1rem; }
+#lvlNum, #lvlG, #lvlGrp { display: inline-block; font-variant-numeric: tabular-nums; }   /* sabit genişlik: kademe değişince yazılar yana kaymaz */
+#lvlNum { min-width: 6ch; } #lvlG { min-width: 3ch; text-align: right; } #lvlGrp { min-width: 10ch; }
 /* ⚡ Verim sekmesi: alt sekmeler ve hesap kartları */
 .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .subtabs button { font: 600 .9rem var(--font-body); padding: 6px 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); cursor: pointer; }
@@ -177,11 +179,11 @@ main.wrap { padding-block: 18px 40px; display: grid; gap: 18px; }
 .sb-grp { display: grid; gap: 6px; align-content: start; min-width: 0; }
 .sb-ang { grid-column: 1 / -1; border-top: 1px dashed var(--line); padding-top: 10px; }
 .sb-l { font-size: .9rem; font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.sb-l .hint { font-weight: 400; }
+.sb-l .hint { font-weight: 400; flex-basis: 100%; }   /* bilgi yazısı hep kendi satırında: uzunluğu değişince alttakiler kaymaz */
 .temp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .temp-row .btn { padding: 6px 10px; }
-.temp-row input[type=range] { flex: 1 1 110px; min-width: 0; accent-color: var(--o2); }
-.temp-mid { font: 1.2rem var(--font-data); min-width: 4.6ch; text-align: center; font-variant-numeric: tabular-nums; }
+.temp-row input[type=range] { flex: 1 1 100%; min-width: 0; accent-color: var(--o2); }   /* kaydırıcı hep alt satırda */
+.temp-mid { font: 1.2rem var(--font-data); width: 6.2ch; text-align: center; font-variant-numeric: tabular-nums; }
 .temp-mid.hot { color: var(--o2); }
 .temp-mid.cold { color: var(--h2); }
 .chart-box .chk { margin-top: 2px; }
@@ -229,7 +231,7 @@ label.chk { display: flex; gap: 6px; align-items: center; font-size: .88rem; col
 .chain .node:last-child::after { display: none; }
 .chain .k { font: 600 .78rem var(--font-display); text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
 .chain .v { font-family: var(--font-data); font-size: 1.35rem; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.chain .s { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chain .s { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.35; min-height: 2.7em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }   /* hep 2 satırlık yer: değerler değişince şerit uzayıp kısalmaz */
 .chain .stripe { height: 3px; border-radius: 2px; margin-bottom: 6px; }
 @media (max-width: 900px) { .chain { grid-template-columns: repeat(3, minmax(0, 1fr)); } .chain .node:nth-child(3) { border-right: 0; } .chain .node:nth-child(-n+3) { border-bottom: 1px solid var(--line); } .chain .node:nth-child(3)::after { display: none; } }
 @media (max-width: 520px) { .chain { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chain .node { border-bottom: 1px solid var(--line); } .chain .node:nth-child(3) { border-right: 1px solid var(--line); } .chain .node:nth-child(even) { border-right: 0; } .chain .node::after { display: none; } .chain .v { font-size: 1.15rem; } }
