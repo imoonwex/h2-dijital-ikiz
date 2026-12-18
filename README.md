@@ -15,9 +15,10 @@ Zincir: **Işık → PV panel → PEM elektrolizör (H₂/O₂) → gaz depolar�
 |---|---|
 | `index.html` | Uygulamanın tamamı (SVG sahne, model, grafikler, TR/EN, açık/koyu tema) |
 | `data/deney_verileri.json` | Laboratuvar Excel ölçümleri ve üretici teknik değerleri |
-| `H2_Dijital_Ikiz_Tanitim_uyumlu.mp4` | 61 sn tanıtım videosu |
-| `H2_Dijital_Ikiz_Kisa_30sn_TR.mp4` | 30 sn kısa tanıtım, Türkçe altyazılı (son sürüm) |
-| `H2_Digital_Twin_Short_30s_EN.mp4` | 30 s short demo, English captions (latest version) |
+| `H2_Dijital_Ikiz_Kisa_30sn_TR.mp4` | 30 sn tanıtım, Türkçe altyazılı (18.12.2026, yeşil tema) |
+| `H2_Digital_Twin_Short_30s_EN.mp4` | 30 s demo, English captions (18 Dec 2026, green theme) |
+| `videolar/` | İki animasyonlu ders videosu (Konu anlatımı sekmesinde) |
+| `tools/tanitim-videosu/` | Tanıtım videolarını üreten betikler |
 | `docs/Gelistirme_Notlari.md` | Tasarım planı, model açıklaması, geliştirme yazışmaları |
 
 ## Model özeti
