@@ -9,6 +9,12 @@
 <!-- sekme simgesi ve paylaşım önizlemesi (WhatsApp, LinkedIn, X …) -->
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- ana ekrana eklenince uygulama gibi, adres çubuğu olmadan tam ekran açılır (Android: manifest, iPhone: apple-* etiketleri) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="H₂ İkiz">
 <meta name="theme-color" content="#0c3a2a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="H2 Dijital İkiz">
@@ -79,6 +85,11 @@ header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
 .hdr-actions { display: flex; gap: 8px; }
 .hdr-actions button { font: 600 .85rem var(--font-body); color: var(--band-fg); background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
 .hdr-actions button:hover { background: rgba(255,255,255,.22); }
+/* tam ekran düğmesi ☰ menünün yanında: geniş ekranda yan yana, telefonda alt alta (başlık uzamasın) */
+.menu { display: flex; gap: 8px; align-items: flex-start; }
+.fs-btn { font-size: 1.25rem; line-height: 1; }
+.fs-btn[hidden] { display: none; }
+@media (max-width: 700px) { .menu { flex-direction: column; } }
 button:focus-visible, .tab:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
 main.wrap { padding-block: 18px 40px; display: grid; gap: 18px; }
@@ -457,6 +468,7 @@ footer.wrap { padding-block: 0 28px; color: var(--muted); font-size: .8rem; }
         <button id="btnMenu" class="menu-btn" type="button" aria-expanded="false" aria-controls="menuPanel" aria-label="Menü">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
+        <button id="btnFs" class="menu-btn fs-btn" type="button" title="Tam ekran" aria-label="Tam ekran">⛶</button>
         <div id="menuPanel" class="menu-panel" hidden>
           <div class="menu-row"><span data-i18n="mLang">Dil</span>
             <div class="seg" id="langSeg"><button type="button" data-lang="tr">Türkçe</button><button type="button" data-lang="en">English</button></div></div>
@@ -991,6 +1003,7 @@ const I18N = {
   tr: {
     title: "Güneş-Hidrojen Dijital İkizi",
     subtitle: "Dr FuelCell® Professional uzak deney seti · ışık → PV → elektrolizör → H₂ deposu → yakıt hücresi → pervane",
+    fsOn: "Tam ekran", fsOff: "Tam ekrandan çık", fsIos: "iPhone'da tam ekran için: Safari'de Paylaş ⬆ → \"Ana Ekrana Ekle\". Ana ekrandaki simgeden açınca sayfa adres çubuğu olmadan, tam ekran açılır.", fsFail: "Tarayıcı tam ekrana izin vermedi.",
     vidBtn: "▶ Tanıtım videosu", vidTitle: "Tanıtım videosu (30 sn)", vidClose: "Kapat",
     helpBtn: "❓ Nasıl kullanılır?", tFirst: "İlk kez mi geldiniz? Üstteki “❓ Nasıl kullanılır?” düğmesi adım adım gösterir.",
     skH: "Enerji akışı (Sankey diyagramı)",
@@ -1055,6 +1068,7 @@ const I18N = {
   en: {
     title: "Solar Hydrogen Digital Twin",
     subtitle: "Dr FuelCell® Professional remote lab · light → PV → electrolyzer → H₂ storage → fuel cell → propeller",
+    fsOn: "Full screen", fsOff: "Exit full screen", fsIos: "For full screen on iPhone: in Safari tap Share ⬆ → \"Add to Home Screen\". Opened from the home-screen icon, the page fills the screen with no address bar.", fsFail: "The browser did not allow full screen.",
     vidBtn: "▶ Intro video", vidTitle: "Intro video (30 s)", vidClose: "Close",
     helpBtn: "❓ How to use", tFirst: "First time here? The “❓ How to use” button at the top shows you step by step.",
     skH: "Energy flow (Sankey diagram)",
@@ -2576,7 +2590,7 @@ function applyLang() {
   $("#btnMenu").setAttribute("aria-label", t("menuLbl"));
   $("#skHowSum").textContent = SK_HOW[lang].sum; $("#skHow").innerHTML = SK_HOW[lang].body;
   drawAngle(); updateAngUi(); renderCalc(); renderLiveStatus(); renderLivePanel();
-  syncMenu();
+  syncMenu(); syncFs();
   $("#notes").innerHTML = NOTES[lang];
   buildFarTable(); renderRecords(); buildLoadSel(); renderWs(); renderLessons(); makeCharts(); updateUi();
   try { localStorage.setItem("h2twin-lang", lang); } catch (e) {}
@@ -3246,6 +3260,29 @@ $("#btnHelp").addEventListener("click", () => {
   $("#tb6").click(); lsIdx = 0; renderLessons();
   $("#tp6").scrollIntoView({ behavior: "smooth", block: "start" });
 });
+/* ---------- tam ekran ----------
+   Android ve bilgisayarda Fullscreen API ile (adres çubuğu ve sistem çubukları gizlenir). iPhone Safari sayfa için
+   tam ekrana izin vermez: düğme "Ana Ekrana Ekle" yolunu anlatır (manifest + apple-* etiketleri). Uygulama olarak
+   açıldıysa (ana ekrandan) zaten tam ekrandır, düğme gizlenir. */
+function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
+function fsCan() { return !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen); }
+function asApp() { return navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches); }
+function syncFs() {
+  const b = $("#btnFs"); b.hidden = asApp();
+  const on = !!fsEl(); b.textContent = on ? "✕" : "⛶";
+  b.title = t(on ? "fsOff" : "fsOn"); b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", on);
+}
+$("#btnFs").addEventListener("click", () => {
+  const d = document, r = d.documentElement;
+  if (fsEl()) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+  if (!fsCan()) { toast(t("fsIos"), 8000); return; }
+  try {
+    const p = (r.requestFullscreen || r.webkitRequestFullscreen).call(r, { navigationUI: "hide" });
+    if (p && p.catch) p.catch(() => toast(t("fsFail")));
+  } catch (e) { toast(t("fsFail")); }
+});
+["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, syncFs));
+syncFs();
 /* ---------- tanıtım videosu (seçili dile göre TR/EN) ---------- */
 const VIDS = { tr: "H2_Dijital_Ikiz_Kisa_30sn_TR.mp4", en: "H2_Digital_Twin_Short_30s_EN.mp4" };
 const vidDlg = $("#vidDlg"), vidEl = $("#vidEl");
