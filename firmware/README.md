@@ -3,12 +3,15 @@
 ESP32, INA219'lardan gerilim, akım ve gücü (10 okumanın ortalaması), iki DS18B20'den sıcaklığı okur. **Tek INA219 (0x40) var; hangi hatta takılıysa programın başındaki ayardan seçilir** (15.12.2026: PV hattında). Ölçülmeyen taraf ikizde simülasyonda kalır. OLED'de gösterir, fanı sürer ve her 5 saniyede bir ölçümleri **MQTT** ile buluta gönderir. Dijital ikiz (üst menüde **📡 Canlı**) aynı yere bağlanır, ölçümleri canlı gösterir. Fan yalnızca ESP32'de yerel çalışır (sıcaklığa göre otomatik ya da Seri Monitör'den); ikiz fana komut göndermez.
 
 ```
-ESP32 ──MQTT (TLS 8883)──▶ Adafruit IO ◀──MQTT (WebSocket 443)── Dijital ikiz (tarayıcı)
-         h2-olcum  (ölçüm, JSON)  ─────────────────▶
-                  └─ ölçümler 30 gün saklanır (Adafruit IO, ücretsiz plan)
+ESP32 ──MQTT (1883, şifresiz, retained)──▶ broker.hivemq.com ◀──WebSocket (8884)── İkizi açan HERKES (şifresiz, kendiliğinden)
+  │        konu: h2-dijital-ikiz/070f8aa6/olcum
+  └──MQTT (TLS 8883, şifreli)──▶ Adafruit IO ◀──WebSocket (443)── İkiz, "Adafruit IO" kaynağı seçilirse (anahtarla)
+           h2-olcum  └─ ölçümler 30 gün saklanır (ücretsiz plan)
 ```
 
-> 🔒 **Şifreler hiçbir zaman koda yazılmaz.** ESP32'nin şifreleri `secrets.h` dosyasındadır ve bu dosya `.gitignore`'da olduğu için GitHub'a gitmez. İkizde kullanıcı adı ve anahtar yalnızca bağlanan kişinin tarayıcısında girilir.
+**Herkese açık sunucu (22.12.2026'dan beri):** ESP32 her ölçümü HiveMQ'nun ücretsiz, herkese açık sunucusuna da gönderir. İkiz sayfası açılınca bu sunucuya kendiliğinden ve şifresiz bağlanır; ESP32 açıksa sayfayı açan herkes canlı ölçümü görür. Mesaj "retained" gönderildiği için sayfayı yeni açan son ölçümü hemen alır; ESP32 gerçek zamanı (`ts`, NTP) da gönderdiğinden 10 dakikadan eski bir ölçüm gösterilmez. Konu adı (`PUB_TOPIC`) firmware'de ve `index.html`'deki `LIVE_PUB`'da **aynı** olmalı. Sunucu herkese açıktır: konu adını bilen biri bu konuya mesaj gönderebilir. İkiz gelen mesajdan yalnızca sayıları ve bilinen uyarı kodlarını alır (sayfaya kod sokulamaz), ama sahte sayılar gösterilebilir; ölçümler gösterim içindir.
+
+> 🔒 **Şifreler hiçbir zaman koda yazılmaz.** ESP32'nin şifreleri `secrets.h` dosyasındadır ve bu dosya `.gitignore`'da olduğu için GitHub'a gitmez. İkizde Adafruit IO kullanıcı adı ve anahtarı yalnızca bağlanan kişinin tarayıcısında girilir. Herkese açık sunucunun şifresi yoktur.
 
 ## 0. INA219 bağlantısı ve adres ayarı
 
@@ -71,7 +74,10 @@ PV INA219'u eklerken: panel + → Vin+, Vin− → elektrolizör +, panelin − 
 
 ## 5. İkize bağlanma
 
-1. Canlı sitede (ya da Live Server'da) üst menüdeki **📡 Canlı** düğmesine basın.
+**Herkese açık sunucu (varsayılan):** Hiçbir şey yapmanız gerekmez. Sayfa açılınca ikiz kendiliğinden bağlanır; ESP32 açıksa birkaç saniye içinde sağ konsolda **📡 Canlı ölçüm** paneli belirir. Bu modda "Simülasyon yerine ölçümleri kullan" başta kapalıdır: ölçümler panelde görünür, simülasyonu ölçüme bağlamak için kutucuğu işaretleyin. Ziyaretçi **📡 Canlı** penceresinde "Bağlantıyı kes" derse o tarayıcıda bir daha kendiliğinden bağlanmaz ("Bağlan" ile geri açılır).
+
+**Adafruit IO (anahtarla):**
+1. Üst menüdeki **📡 Canlı** düğmesine basın, **Kaynak**'ta "🔑 Adafruit IO"yu seçin.
 2. **Kullanıcı adı** ve **Anahtar** alanlarına Adafruit IO bilgilerinizi girin. Sunucu ve konular varsayılan olarak doğrudur.
 3. **Bağlan**'a basın. Birkaç saniye içinde başlıktaki nokta yeşile döner ve sağ konsolda **📡 Canlı ölçüm** paneli belirir.
 4. "Simülasyon yerine ölçümleri kullan" açıkken PV ve yakıt hücresinin gerilim ve akımı ölçümden gelir, H₂ üretimi ölçülen akımdan modelle hesaplanır. Sahnede "📡 Gerçek ölçüm kullanılıyor" yazar. 20 s ölçüm gelmezse ikiz kendiliğinden simülasyona döner.
@@ -87,6 +93,7 @@ PV INA219'u eklerken: panel + → Vin+, Vin− → elektrolizör +, panelin − 
 | `fan`, `fan_pct`, `fan_mode` | Fan açık mı (0/1), PWM yüzdesi, mod (`auto` / `on` / `off` / `pct`) |
 | `warn` | Uyarı kodları: `T_FC_HIGH`, `T_EL_HIGH` (> 55 °C), `PV_I_HIGH`, `FC_I_HIGH` (> 1,9 A), `INA_PV_MISSING`, `INA_FC_MISSING`, `T_FC_MISSING`, `T_EL_MISSING` |
 | `up`, `rssi` | Açılıştan beri geçen süre (s), Wi-Fi sinyali (dBm) |
+| `ts` | Ölçümün gerçek zamanı (Unix saniyesi, NTP'den; saat henüz alınmadıysa yok). İkiz ölçümün yaşını bundan bulur. |
 
 ## Sorun giderme
 

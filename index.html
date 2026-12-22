@@ -402,6 +402,10 @@ tbody tr:last-child td { border-bottom: 0; }
 .live-dlg { width: min(620px, calc(100vw - 32px)); }
 .live-body { padding: 14px 16px 16px; display: grid; gap: 12px; }
 .live-body p { margin: 0; font-size: .9rem; }
+.live-src { flex-wrap: wrap; }
+.live-src label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; cursor: pointer; font-size: .9rem; }
+.live-src label.on { background: var(--accent); color: var(--accent-fg); }
+.live-src input { margin: 0; }
 .live-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
 .live-form label { display: grid; gap: 3px; font-size: .82rem; color: var(--muted); }
 .live-form label.wide { grid-column: 1 / -1; }
@@ -2208,8 +2212,13 @@ function updateCalc(force) {
    "Ölçümleri kullan" açıkken ve son mesaj 20 s'den yeniyse step() PV ve yakıt hücresi için ölçülen değerleri kullanır;
    H₂ üretimi ölçülen akımdan h2Rate() ile hesaplanır. İkiz fana komut göndermez (kullanıcı istemedi); fan ESP32'de yerel çalışır. */
 const LIVE_STALE = 20000;
-const LIVE = { client: null, state: "off", msg: "", data: null, at: 0, use: true, lastWarn: [] };
-const LIVE_DEF = { url: "wss://io.adafruit.com:443/mqtt/", user: "", key: "", tele: "{user}/feeds/h2-olcum", remember: false, fcCells: "1" };
+const LIVE = { client: null, state: "off", msg: "", data: null, at: 0, use: true, auto: false, lastWarn: [] };
+// Herkese açık MQTT sunucusu (22.12.2026): ESP32 ölçümleri buraya da "retained" gönderir; sayfa açılınca ikiz kendiliğinden,
+// şifresiz bağlanır ve ESP32 açıksa herkes canlı veriyi görür. Konu, firmware'deki PUB_TOPIC ile AYNI olmalı.
+// Sunucu herkese açık: konuyu bilen herkes yazabilir → gelen mesajlar yalnızca sayı ve bilinen uyarı kodu olarak okunur.
+const LIVE_PUB = { url: "wss://broker.hivemq.com:8884/mqtt", topic: "h2-dijital-ikiz/070f8aa6/olcum", host: "broker.hivemq.com" };
+const LIVE_SHOW = 10 * 60 * 1000;   // kendiliğinden bağlanınca: son ölçüm 10 dk'dan eskiyse panel gizli kalır
+const LIVE_DEF = { src: "pub", auto: true, url: "wss://io.adafruit.com:443/mqtt/", user: "", key: "", tele: "{user}/feeds/h2-olcum", remember: false, fcCells: "1" };
 let liveCfg = { ...LIVE_DEF };
 try { const c = JSON.parse(localStorage.getItem("h2twin-live") || "null"); if (c) liveCfg = { ...LIVE_DEF, ...c }; } catch (e) {}
 const liveTopic = (tpl) => String(tpl).split("{user}").join(liveCfg.user);
@@ -2222,25 +2231,31 @@ function fcCellSum(I, m = fcMode()) { return m === "s" ? 2 * I : I; }           
 function liveFcModel(I) { const m = liveCfg.fcCells || "1"; return m === "s" ? 2 * fcCellV(I) : m === "p" ? fcCellV(I / 2) : fcCellV(I); }
 const LIVE_TXT = {
   tr: { btn: "📡 Canlı", title: "📡 Canlı ölçüm bağlantısı", pnl: "📡 Canlı ölçüm", use: "Simülasyon yerine ölçümleri kullan",
-    intro: "ESP32'deki INA219 ve DS18B20 ölçümleri MQTT üzerinden buraya gelir. Bağlanınca PV ve yakıt hücresinin gerilim ve akımı simülasyon yerine ölçümden alınır; H₂ üretimi ölçülen akımdan modelle hesaplanır.",
+    intro: "ESP32'deki INA219 ve DS18B20 ölçümleri MQTT üzerinden buraya gelir. \"Simülasyon yerine ölçümleri kullan\" işaretliyken PV ve yakıt hücresinin gerilim ve akımı simülasyon yerine ölçümden alınır; H₂ üretimi ölçülen akımdan modelle hesaplanır.",
+    srcH: "Kaynak", srcPub: "🌐 Herkese açık sunucu (şifresiz)", srcAio: "🔑 Adafruit IO (kullanıcı adı + anahtar)",
+    pubInfo: "Sayfa açılınca kendiliğinden bağlanır; ESP32 açıksa sayfayı açan herkes canlı ölçümü görür, şifre gerekmez. Sunucu herkese açık olduğu için başkaları da bu konuya mesaj gönderebilir: ölçümler gösterim içindir.",
+    pubSrv: "Sunucu", pubTopic: "Konu",
     url: "Sunucu (WebSocket)", user: "Kullanıcı adı", key: "Anahtar / şifre (Adafruit IO Key)", tele: "Ölçüm konusu", cmd: "Fan komut konusu",
     rem: "Bu tarayıcıda hatırla (anahtar yalnızca bu bilgisayarda saklanır)", conn: "Bağlan", disc: "Bağlantıyı kes",
     sec: "🔒 Şifreler sayfanın koduna yazılmaz ve GitHub'a gitmez; yalnızca sizin tarayıcınızda kalır. Anahtarı kimseyle paylaşmayın.",
     cloud: "Bulutta saklanan ölçümler", guide: "ESP32 kurulum rehberi", needCreds: "Kullanıcı adı ve anahtar gerekli.", libFail: "MQTT kitaplığı yüklenemedi (internet bağlantısını kontrol edin).",
     st: { off: "Bağlı değil", wait: "Bağlanıyor…", on: "Bağlı, ölçüm bekleniyor…", data: "Bağlı, ölçüm geliyor", stale: "Bağlı, ama 20 s'dir ölçüm gelmedi", err: "Hata" },
-    ago: (s) => `${s} s önce`, none: "henüz ölçüm yok", pv: "PV", fc: "Yakıt h.", temp: "Sıcaklık", tfc: "yakıt h.", tel: "elektrolizör",
+    ago: (s) => (s < 120 ? `${s} s önce` : s < 7200 ? `${Math.round(s / 60)} dk önce` : s < 172800 ? `${Math.round(s / 3600)} sa önce` : `${Math.round(s / 86400)} gün önce`), none: "henüz ölçüm yok", pv: "PV", fc: "Yakıt h.", temp: "Sıcaklık", tfc: "yakıt h.", tel: "elektrolizör",
     fan: "Fan", fanOn: "AÇIK", fanOff: "kapalı", modes: { auto: "oto", on: "elle açık", off: "elle kapalı", pct: "yüzde" }, fAuto: "Oto", fOn: "Aç", fOff: "Kapat",
     fanSent: (c) => `Fan komutu gönderildi: ${c}`, noWarn: "Uyarı yok", badge: "📡 Gerçek ölçüm kullanılıyor · ışık kademesi ve panel ayarları devre dışı", badgeFc: "📡 Yakıt hücresi gerçek ölçümden · PV simülasyonda", rssi: "Wi-Fi",
     cells: "Ölçülen", c1: "tek hücre", cs: "seri (2 hücre)", cp: "paralel (2 hücre)", pvSim: "ölçülmüyor, simülasyonda",
     model: (u, ma) => `Model, ölçülen ${ma} mA'de: ${u} V`, diff: "fark", cmpOk: "modelle uyumlu", cmpWarn: "modelden biraz farklı", cmpBad: "modelden çok farklı (gaz? bağlantı?)" },
   en: { btn: "📡 Live", title: "📡 Live measurement connection", pnl: "📡 Live measurement", use: "Use measurements instead of the simulation",
-    intro: "The ESP32's INA219 and DS18B20 readings arrive here over MQTT. Once connected, the PV and fuel cell voltage and current come from the measurements instead of the simulation; H₂ production is worked out by the model from the measured current.",
+    intro: "The ESP32's INA219 and DS18B20 readings arrive here over MQTT. With \"Use measurements instead of the simulation\" ticked, the PV and fuel cell voltage and current come from the measurements instead of the simulation; H₂ production is worked out by the model from the measured current.",
+    srcH: "Source", srcPub: "🌐 Public server (no password)", srcAio: "🔑 Adafruit IO (user name + key)",
+    pubInfo: "Connects by itself when the page opens; while the ESP32 is on, everyone who opens the page sees the live readings, no password needed. The server is public, so others could also post to this topic: the readings are for display.",
+    pubSrv: "Server", pubTopic: "Topic",
     url: "Server (WebSocket)", user: "User name", key: "Key / password (Adafruit IO Key)", tele: "Measurement topic", cmd: "Fan command topic",
     rem: "Remember in this browser (the key is stored only on this computer)", conn: "Connect", disc: "Disconnect",
     sec: "🔒 Passwords are not written into the page's code and never go to GitHub; they stay in your browser only. Do not share the key.",
     cloud: "Measurements stored in the cloud", guide: "ESP32 setup guide", needCreds: "User name and key are required.", libFail: "Could not load the MQTT library (check the internet connection).",
     st: { off: "Not connected", wait: "Connecting…", on: "Connected, waiting for data…", data: "Connected, data arriving", stale: "Connected, but no data for 20 s", err: "Error" },
-    ago: (s) => `${s} s ago`, none: "no data yet", pv: "PV", fc: "Fuel cell", temp: "Temperature", tfc: "fuel cell", tel: "electrolyzer",
+    ago: (s) => (s < 120 ? `${s} s ago` : s < 7200 ? `${Math.round(s / 60)} min ago` : s < 172800 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`), none: "no data yet", pv: "PV", fc: "Fuel cell", temp: "Temperature", tfc: "fuel cell", tel: "electrolyzer",
     fan: "Fan", fanOn: "ON", fanOff: "off", modes: { auto: "auto", on: "manual on", off: "manual off", pct: "percent" }, fAuto: "Auto", fOn: "On", fOff: "Off",
     fanSent: (c) => `Fan command sent: ${c}`, noWarn: "No warnings", badge: "📡 Using real measurements · light level and panel settings are off", badgeFc: "📡 Fuel cell from real measurements · PV simulated", rssi: "Wi-Fi",
     cells: "Measured", c1: "single cell", cs: "series (2 cells)", cp: "parallel (2 cells)", pvSim: "not measured, simulated",
@@ -2266,16 +2281,20 @@ function loadMqttLib() {
   });
 }
 function setLiveState(st, msg = "") { LIVE.state = st; LIVE.msg = msg; renderLiveStatus(); renderLivePanel(); }
-async function liveConnect() {
-  readLiveForm(); saveLiveCfg();
-  if (!liveCfg.user || !liveCfg.key || !liveCfg.url) { setLiveState("err", LT().needCreds); return; }
+// auto = sayfa açılınca kendiliğinden (herkese açık sunucu): ölçümler gösterilir ama simülasyonu ziyaretçi isterse ölçüme bağlar
+async function liveConnect(auto) {
+  if (!auto) { readLiveForm(); liveCfg.auto = true; saveLiveCfg(); LIVE.use = true; }
+  LIVE.auto = !!auto;
+  const pub = liveCfg.src !== "aio";
+  if (!pub && (!liveCfg.user || !liveCfg.key || !liveCfg.url)) { setLiveState("err", LT().needCreds); return; }
   setLiveState("wait");
   try { await loadMqttLib(); } catch (e) { setLiveState("err", LT().libFail); return; }
-  liveDisconnect(true);
-  const c = window.mqtt.connect(liveCfg.url, { username: liveCfg.user, password: liveCfg.key,
-    clientId: "h2ikiz-web-" + Math.random().toString(16).slice(2, 10), reconnectPeriod: 5000, connectTimeout: 10000, clean: true });
+  liveDisconnect(true); LIVE.data = null;
+  const opt = { clientId: "h2ikiz-web-" + Math.random().toString(16).slice(2, 10), reconnectPeriod: 5000, connectTimeout: 10000, clean: true };
+  if (!pub) { opt.username = liveCfg.user; opt.password = liveCfg.key; }
+  const c = window.mqtt.connect(pub ? LIVE_PUB.url : liveCfg.url, opt), topic = pub ? LIVE_PUB.topic : liveTopic(liveCfg.tele);
   LIVE.client = c;
-  c.on("connect", () => { if (LIVE.client !== c) return; setLiveState("on"); c.subscribe(liveTopic(liveCfg.tele)); });
+  c.on("connect", () => { if (LIVE.client !== c) return; setLiveState("on"); c.subscribe(topic); });
   c.on("reconnect", () => { if (LIVE.client === c) setLiveState("wait"); });
   c.on("error", (err) => { if (LIVE.client === c) setLiveState("err", String((err && err.message) || err)); });
   c.on("message", (topic, buf) => { if (LIVE.client === c) onLiveMsg(String(buf)); });
@@ -2288,9 +2307,14 @@ function onLiveMsg(text) {
   let d; try { d = JSON.parse(text); } catch (e) { return; }
   if (!d || typeof d !== "object") return;
   const n = (x) => (x === null || x === undefined || x === "" || !isFinite(+x) ? null : +x);
+  // herkese açık sunucuya herkes yazabilir: metin alanları sayfaya yalnızca bilinen kodlar olarak girer (HTML sokulamaz)
+  const known = WARN_TXT.tr, fm = String(d.fan_mode || "");
   LIVE.data = { pv_v: n(d.pv_v), pv_i: n(d.pv_i), pv_p: n(d.pv_p), fc_v: n(d.fc_v), fc_i: n(d.fc_i), fc_p: n(d.fc_p), t_fc: n(d.t_fc), t_el: n(d.t_el),
-    fan: !!n(d.fan), fan_pct: n(d.fan_pct), fan_mode: String(d.fan_mode || ""), warn: Array.isArray(d.warn) ? d.warn.map(String) : [], up: n(d.up), rssi: n(d.rssi) };
-  LIVE.at = Date.now();
+    fan: !!n(d.fan), fan_pct: n(d.fan_pct), fan_mode: /^[a-z]{1,8}$/.test(fm) ? fm : "",
+    warn: Array.isArray(d.warn) ? d.warn.map(String).filter((w) => Object.prototype.hasOwnProperty.call(known, w)).slice(0, 8) : [], up: n(d.up), rssi: n(d.rssi) };
+  // ESP32 gerçek zamanı (ts, NTP) gönderiyorsa ölçümün yaşı ondan: saklanan (retained) eski bir mesaj "taze" sanılmaz
+  const ts = n(d.ts);
+  LIVE.at = ts && ts > 1.7e9 ? Math.min(Date.now(), ts * 1000) : Date.now();
   const fresh = LIVE.data.warn.filter((w) => !LIVE.lastWarn.includes(w));
   if (fresh.length) toast("⚠️ " + fresh.map(warnTxt).join(" · "), 6000);
   LIVE.lastWarn = LIVE.data.warn;
@@ -2308,7 +2332,7 @@ function renderLiveStatus() {
 }
 function renderLivePanel() {
   const p = $("#pnlLive"), T = LT();
-  if (LIVE.state === "off" && !LIVE.data) { p.hidden = true; return; }
+  if ((LIVE.state === "off" && !LIVE.data) || (LIVE.auto && (!LIVE.data || Date.now() - LIVE.at > LIVE_SHOW))) { p.hidden = true; return; }
   p.hidden = false;
   const d = LIVE.data, age = d ? Math.round((Date.now() - LIVE.at) / 1000) : null;
   const f = (x, k) => (x == null ? "–" : num(x, k));
@@ -2328,13 +2352,21 @@ function renderLivePanel() {
 function readLiveForm() {
   const v = (id) => { const e = $("#" + id); return e ? e.value.trim() : ""; };
   if (!$("#lvUrl")) return;
-  liveCfg = { url: v("lvUrl") || LIVE_DEF.url, user: v("lvUser"), key: $("#lvKey").value, tele: v("lvTele") || LIVE_DEF.tele, remember: $("#lvRem").checked, fcCells: liveCfg.fcCells || "1" };
+  const src = ($("#liveDlgBody input[name=lvSrc]:checked") || {}).value || "pub";
+  liveCfg = { src, auto: liveCfg.auto, url: v("lvUrl") || LIVE_DEF.url, user: v("lvUser"), key: $("#lvKey").value, tele: v("lvTele") || LIVE_DEF.tele, remember: $("#lvRem").checked, fcCells: liveCfg.fcCells || "1" };
 }
 function renderLiveDlg() {
   const T = LT(), esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   $("#liveTitle").textContent = T.title;
   const feedUrl = liveCfg.user ? `https://io.adafruit.com/${encodeURIComponent(liveCfg.user)}/feeds/${encodeURIComponent(liveTopic(liveCfg.tele).split("/").pop())}` : "https://io.adafruit.com/";
+  const aio = liveCfg.src === "aio";
   $("#liveDlgBody").innerHTML = `<p>${T.intro}</p>
+    <div class="field"><span>${T.srcH}</span><div class="seg live-src" role="radiogroup">
+      <label class="${aio ? "" : "on"}"><input type="radio" name="lvSrc" value="pub" ${aio ? "" : "checked"}> ${T.srcPub}</label>
+      <label class="${aio ? "on" : ""}"><input type="radio" name="lvSrc" value="aio" ${aio ? "checked" : ""}> ${T.srcAio}</label></div></div>
+    <div id="lvPub" ${aio ? "hidden" : ""}><p class="hint">${T.pubInfo}</p>
+      <p class="hint">${T.pubSrv}: <code>${LIVE_PUB.host}</code> · ${T.pubTopic}: <code>${LIVE_PUB.topic}</code></p></div>
+    <div id="lvAio" ${aio ? "" : "hidden"}>
     <div class="live-form">
       <label class="wide">${T.url}<input type="text" id="lvUrl" value="${esc(liveCfg.url)}" autocomplete="off" spellcheck="false"></label>
       <label>${T.user}<input type="text" id="lvUser" value="${esc(liveCfg.user)}" autocomplete="username" spellcheck="false"></label>
@@ -2342,9 +2374,9 @@ function renderLiveDlg() {
       <label>${T.tele}<input type="text" id="lvTele" value="${esc(liveCfg.tele)}" spellcheck="false"></label>
     </div>
     <label class="chk"><input type="checkbox" id="lvRem" ${liveCfg.remember ? "checked" : ""}> <span>${T.rem}</span></label>
+    <p class="hint">${T.sec}</p></div>
     <div class="row"><button class="btn primary" type="button" id="lvConn">${T.conn}</button><button class="btn" type="button" id="lvDisc">${T.disc}</button><span class="live-stat" id="lvStat"></span></div>
-    <p class="hint">${T.sec}</p>
-    <p class="hint"><a href="${feedUrl}" target="_blank" rel="noopener">☁️ ${T.cloud}</a> · <a href="https://github.com/imoonwex/h2-dijital-ikiz/tree/main/firmware" target="_blank" rel="noopener">🛠️ ${T.guide}</a></p>`;
+    <p class="hint">${aio ? `<a href="${feedUrl}" target="_blank" rel="noopener">☁️ ${T.cloud}</a> · ` : ""}<a href="https://github.com/imoonwex/h2-dijital-ikiz/tree/main/firmware" target="_blank" rel="noopener">🛠️ ${T.guide}</a></p>`;
   renderLiveStatus();
 }
 $("#btnLive").addEventListener("click", () => { renderLiveDlg(); const d = $("#liveDlg"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); });
@@ -2352,7 +2384,14 @@ $("#liveClose").addEventListener("click", () => $("#liveDlg").close());
 $("#liveDlg").addEventListener("click", (e) => {
   if (e.target === $("#liveDlg")) { $("#liveDlg").close(); return; }
   const b = e.target.closest("button"); if (!b) return;
-  if (b.id === "lvConn") liveConnect(); else if (b.id === "lvDisc") liveDisconnect();
+  if (b.id === "lvConn") liveConnect(); else if (b.id === "lvDisc") { liveCfg.auto = false; saveLiveCfg(); liveDisconnect(); }
+});
+// kaynak seçimi: herkese açık ↔ Adafruit IO (alanları göster/gizle)
+$("#liveDlg").addEventListener("change", (e) => {
+  if (e.target.name !== "lvSrc") return;
+  const aio = e.target.value === "aio";
+  $("#lvPub").hidden = aio; $("#lvAio").hidden = !aio;
+  $("#liveDlgBody").querySelectorAll(".live-src label").forEach((l) => l.classList.toggle("on", l.contains(e.target)));
 });
 $("#pnlLive").addEventListener("change", (e) => {
   if (e.target.id === "liveUse") { LIVE.use = e.target.checked; renderLiveStatus(); updateUi(); }
@@ -2364,8 +2403,11 @@ if (!/[?&]record\b/.test(location.search)) setInterval(() => {
   const a = document.querySelector("#pnlLive .live-age");
   if (a && LIVE.data) { a.textContent = LT().ago(Math.round((Date.now() - LIVE.at) / 1000)); a.classList.toggle("stale", !liveFresh()); }
   const f = liveFresh(); if (f !== LIVE.wasFresh) { LIVE.wasFresh = f; renderLivePanel(); updateUi(); }   // veri bayatlayınca simülasyona dön
+  else if (LIVE.auto && !$("#pnlLive").hidden && Date.now() - LIVE.at > LIVE_SHOW) renderLivePanel();      // çok eskidiyse gizle
   renderLiveStatus();
 }, 1000);
+// sayfa açılınca herkese açık sunucuya kendiliğinden bağlan (ziyaretçi "Bağlantıyı kes" demediyse; kayıt modunda değil)
+if (!/[?&]record\b/.test(location.search) && liveCfg.src !== "aio" && liveCfg.auto !== false) { LIVE.use = false; liveConnect(true); }
 // Panel bölümündeki sıcaklık kontrolü
 $("#angBar").addEventListener("click", (e) => { const b = e.target.closest("button[data-dt]"); if (b) setTemp(Math.round(S.Tp) + +b.dataset.dt); });
 $("#tBarRng").addEventListener("input", (e) => setTemp(e.target.value));

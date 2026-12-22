@@ -8,7 +8,8 @@
           2 × DS18B20 (tek 1-Wire hattı, 4,7 kΩ pull-up): yakıt hücresi ve elektrolizör sıcaklığı
   Gösterir: SSD1306 0,96" OLED (0x3C) – üst 16 piksel sarı (durum), alt kısım mavi (ölçümler)
   Sürer:  D4184 MOSFET modülüyle fan (PWM en çok %55: setin fanı 3 V, besleme 5 V)
-  Gönderir: her 5 s'de bir JSON telemetri (MQTT, TLS) → dijital ikiz ve bulut
+  Gönderir: her 5 s'de bir JSON telemetri iki yere: Adafruit IO (MQTT, TLS, şifreli; bulutta saklanır) ve
+          herkese açık HiveMQ (PUB_TOPIC, şifresiz, retained): ikiz sayfasını açan herkes canlı görür.
   Fan:    yalnızca yerel: sıcaklığa göre otomatik, ya da Seri Monitör'den "auto" | "on" | "off" | 0–100.
           İkiz/buluttan fan komutu ALINMAZ (kullanıcı istemedi).
 
@@ -24,6 +25,7 @@
 */
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
+#include <time.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <Wire.h>
@@ -56,6 +58,12 @@ const float    T_WARN_C      = 55.0;    // bu sıcaklığın üstü uyarı
 const float    I_WARN_A      = 1.90;    // INA219 en çok 2 A ölçer; bunun üstü uyarı
 const uint32_t SENSOR_MS     = 1000;    // ölçüm aralığı
 const uint32_t PUBLISH_MS    = 5000;    // yayın aralığı (Adafruit IO ücretsiz: dakikada en çok 30 mesaj)
+// Herkese açık MQTT sunucusu: ölçümler buraya da gönderilir; ikiz sayfayı açan herkes şifresiz görür (22.12.2026).
+// Şifre gerekmez, bu yüzden kodda durabilir. Konu adındaki rastgele kısım başkalarının konusuyla karışmasın diyedir;
+// ikizdeki LIVE_PUB.topic ile AYNI olmalı. Sunucu herkese açıktır: konu adını bilen herkes okuyabilir ve yazabilir.
+#define PUB_HOST  "broker.hivemq.com"
+#define PUB_PORT  1883
+#define PUB_TOPIC "h2-dijital-ikiz/070f8aa6/olcum"
 const uint8_t  TEMP_FC_INDEX = 0;       // 1-Wire hattındaki hangi sensör yakıt hücresinde? (açılışta Seri Monitör'e yazılır)
 const uint32_t FAN_PWM_HZ    = 20000;
 const uint8_t  FAN_PWM_BITS  = 8;
@@ -76,6 +84,10 @@ DallasTemperature ds(&oneWire);
 Adafruit_SSD1306 oled(128, 64, &Wire, -1);
 WiFiClientSecure net;
 PubSubClient     mqtt(net);
+WiFiClient       netPub;              // herkese açık sunucu (şifresiz, TLS'siz)
+PubSubClient     mqttPub(netPub);
+uint32_t         tPubTry = 0;
+bool             timeSet = false;
 
 struct Line { float v = NAN, vl = NAN, i = NAN, p = NAN; };   // v: kaynak ucu (Vin+), vl: yük ucu (Vin−)
 Line pv, fc;
@@ -199,6 +211,18 @@ void ensureMqtt() {
   }
 }
 
+// herkese açık sunucu: kullanıcı adı / şifre yok; bağlanamazsa 10 s'de bir yeniden dener
+void ensurePub() {
+  if (WiFi.status() != WL_CONNECTED || mqttPub.connected()) return;
+  if (millis() - tPubTry < 10000 && tPubTry) return;
+  tPubTry = millis();
+  if (!timeSet) { configTime(0, 0, "pool.ntp.org", "time.google.com"); timeSet = true; }   // ölçüme zaman damgası için
+  String id = "h2ikiz-pub-" + String((uint32_t)ESP.getEfuseMac(), HEX);
+  Serial.printf("[acik] %s:%d baglaniliyor...\n", PUB_HOST, PUB_PORT);
+  if (mqttPub.connect(id.c_str())) Serial.println("[acik] baglandi");
+  else Serial.printf("[acik] basarisiz, durum %d\n", mqttPub.state());
+}
+
 // ---------------- yayın ----------------
 static void putNum(JsonDocument& d, const char* k, float x, uint8_t dec) {
   if (isnan(x)) d[k] = nullptr; else d[k] = serialized(String(x, (unsigned int)dec));
@@ -212,10 +236,13 @@ void publish() {
   d["fan"] = fanPct > 0 ? 1 : 0; d["fan_pct"] = fanPct; d["fan_mode"] = fanModeName();
   JsonArray w = d["warn"].to<JsonArray>(); for (uint8_t k = 0; k < nWarn; k++) w.add(warn[k]);
   d["up"] = millis() / 1000; d["rssi"] = WiFi.RSSI();
+  time_t now = time(nullptr); if (now > 1700000000) d["ts"] = (uint32_t)now;   // gerçek zaman (NTP); ikiz ölçümün yaşını bundan bulur
   char buf[480]; size_t n = serializeJson(d, buf, sizeof(buf));
   // (const uint8_t*) dönüşümü şart: yoksa PubSubClient n'yi "retained" bayrağı sanan başka bir işlevi seçer
   bool ok = mqtt.connected() && mqtt.publish(TOPIC_TELE, (const uint8_t*)buf, (unsigned int)n, false);
-  Serial.printf("[yayin] %s %s\n", ok ? "ok" : "YOK", buf);
+  // herkese açık sunucuya "retained" (son mesaj saklanır): sayfayı yeni açan beklemeden son ölçümü görür
+  bool okPub = mqttPub.connected() && mqttPub.publish(PUB_TOPIC, (const uint8_t*)buf, (unsigned int)n, true);
+  Serial.printf("[yayin] adafruit %s · acik %s %s\n", ok ? "ok" : "YOK", okPub ? "ok" : "YOK", buf);
 }
 
 // ---------------- ekran ----------------
@@ -254,8 +281,9 @@ void drawOled() {
   oled.clearDisplay(); oled.setTextColor(SSD1306_WHITE);
   // --- sarı bölge: başlık, bağlantı durumu, uyarı (yalnızca varsa) ---
   oled.setTextSize(1); oled.setCursor(0, 0); oled.print(pvMode ? "PV PANEL" : "YAKIT HUCRESI");
-  const bool wifi = WiFi.status() == WL_CONNECTED, mq = mqtt.connected();
-  printRight(wifi && mq ? "CANLI" : !wifi ? "WiFi --" : "MQTT --", 0, 1);
+  const bool wifi = WiFi.status() == WL_CONNECTED, mq = mqtt.connected(), pb = mqttPub.connected();
+  // CANLI: herkese açık sunucuya bağlı (sayfayı açan herkes görüyor); "+A" Adafruit IO da bağlıysa
+  printRight(!wifi ? "WiFi --" : pb ? (mq ? "CANLI+A" : "CANLI") : mq ? "yalniz A" : "MQTT --", 0, 1);
   if (nWarn) {
     snprintf(l, sizeof(l), "! %s", warn[0].c_str()); l[nWarn > 1 ? 17 : 21] = 0;
     oled.setTextSize(1); oled.setCursor(0, 8); oled.print(l);
@@ -329,12 +357,16 @@ void setup() {
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setBufferSize(512);
   mqtt.setKeepAlive(30);
+  mqttPub.setServer(PUB_HOST, PUB_PORT);
+  mqttPub.setBufferSize(512);
+  mqttPub.setKeepAlive(30);
+  mqttPub.setSocketTimeout(5);
   Serial.println("Seri komutlar: auto | on | off | 0-100 (fan) | tara (DS18B20 pinini bul)");
 }
 
 // ---------------- döngü ----------------
 void loop() {
-  ensureWifi(); ensureMqtt(); mqtt.loop();
+  ensureWifi(); ensureMqtt(); mqtt.loop(); ensurePub(); mqttPub.loop();
 
   // yerel fan kontrolü: Seri Monitör'den komut
   if (Serial.available()) handleFanCmd(Serial.readStringUntil('\n'));
