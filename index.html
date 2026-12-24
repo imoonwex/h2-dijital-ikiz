@@ -151,6 +151,11 @@ main.wrap { padding-block: 18px 40px; display: grid; gap: 18px; }
 .k-tile.main { background: color-mix(in srgb, var(--c, var(--accent)) 12%, var(--surface)); border-color: color-mix(in srgb, var(--c, var(--accent)) 50%, var(--line)); }
 .k-tile.main b { font-weight: 400; font-size: 1.6rem; }
 .k-tile small { font: .72rem var(--font-data); color: var(--muted); overflow-wrap: anywhere; }
+.en-sum { margin-bottom: 16px; }
+.en-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 16px; }
+.en-grp { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.en-grp h4 { margin: 0; font-size: .92rem; }
+.en-quote { margin: 0; padding: 10px 14px; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 0 8px 8px 0; }
 .k-tiles.five { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 4px; }
 /* panel ölçümü: lüksmetrenin 5 noktası, panelin önden görünüşü */
 .lux-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
@@ -929,6 +934,7 @@ footer.wrap { padding-block: 0 28px; color: var(--muted); font-size: .8rem; }
         <button type="button" role="tab" data-sp="fc" aria-selected="false" data-i18n="spFc">Yakıt hücresi</button>
       </div>
       <div class="subpanel" data-sp="ov">
+      <div id="enSum"></div>
       <div class="sk-wrap">
         <h3 data-i18n="skH">Enerji akışı (Sankey diyagramı)</h3>
         <p class="hint" data-i18n="skP">Panele düşen ışığın yakıt hücresine kadar ne kadarının ulaştığını gösterir. Değerler canlıdır; ışığı ya da yükü değiştirince güncellenir.</p>
@@ -1868,7 +1874,49 @@ const TEMPX = {
     <p>Example: a panel that is 15% efficient at 25 °C gives ≈ 15% × (1 − 0.0045 × 40) ≈ 12.3% at 65 °C. In the sun panels easily reach 45–65 °C, so on hot summer days output is lower than expected even when the light is strongest. Panels are cooled by letting air flow behind them.</p>
     <p><b>An interesting result in this kit:</b> the electrolyzer works at ≈ 1.8–2.8 V at the lab currents (0.5–2 A). The 6-cell panel's V<sub>oc</sub> is well above that, so at moderate temperatures the current, and so the H₂ production, hardly changes. Once the panel gets very hot and V<sub>oc</sub> nears the electrolyzer voltage, the current drops fast. With the manufacturer panel (V<sub>oc</sub> ≈ 2.2 V) the operating point is already close to V<sub>oc</sub>, so warming cuts the current right away.</p>`,
 };
+// "Ne kadar enerji üretiliyor?" — laboratuvar ölçümlerinin özeti (Verim › Genel bakış'ın başında, sabit kart).
+// Sayılar elle yazılmaz: ölçüm tablolarından (PVLAB, PVLAB_PTS, ELLAB_PTS, FCLAB_PTS, LAB20) hesaplanır.
+function renderEnSum() {
+  const el = $("#enSum"); if (!el) return;
+  const T = (tr, en) => (lang === "en" ? en : tr);
+  const A = PVR.dim0[0] * PVR.dim0[1] / 1e4, Pin = PVLAB.G * A;                               // panele gelen ışık (W)
+  const pm = PVLAB_PTS.reduce((m, [R, U, I]) => (U * I > m.P ? { P: U * I, R } : m), { P: 0, R: 0 });
+  const stc = pvMpp(PVR.IscRef, pvAt(PVR, 25)).P;                                             // 1000 W/m², 25 °C (modelden)
+  const [, Ie, Ue] = ELLAB_PTS[0], Pel = Ie * Ue, ml = h2Rate(Ie), PH2 = ml / 60 * HHV / VM;    // panel → 0,3 Ω → elektrolizör
+  const fx = FCLAB_PTS.reduce((m, [R, U, I]) => (U * I > m.P ? { P: U * I, U, I } : m), { P: 0, U: 0, I: 0 });
+  const chain = PH2 * (fx.U / 1.4813) / Pin;                                                  // ışık → H₂ → elektrik
+  const eF = LAB20.map(([I, v]) => v / (faradayRate(I) * 20)), lo = LAB20[0][1], hi = Math.max(...LAB20.map((r) => r[1]));
+  const W = (x) => (x < 0.1 ? `${num(x * 1000, 0)} mW` : `${num(x, 2)} W`);
+  const grp = (ic, h, tiles) => `<div class="en-grp"><h4>${ic} ${h}</h4><div class="k-tiles">${tiles}</div></div>`;
+  el.innerHTML = `<section class="calc-card en-sum" style="--c:var(--accent)">
+    <h3>🔋 ${T("Ne kadar enerji üretiliyor? (laboratuvarda ölçülen)", "How much energy is produced? (measured in the lab)")}</h3>
+    <p class="hint">${T(`Setin gerçek düzeneğinde ${PVLAB.date} tarihinde, halojen spot altında (≈ ${Math.round(PVLAB.G)} W/m²) ölçülen değerler. Bu kart sabittir; simülasyonun canlı değerleri aşağıdaki Sankey diyagramındadır.`,
+      `Values measured on the kit's real setup on ${PVLAB.date}, under the halogen spotlight (≈ ${Math.round(PVLAB.G)} W/m²). This card is fixed; the simulation's live values are in the Sankey diagram below.`)}</p>
+    <div class="en-grid">
+    ${grp("☀️", T("Güneş paneli", "Solar panel"),
+      tile(T("Panele gelen ışık", "Light on the panel"), W(Pin), false, `${Math.round(PVLAB.G)} W/m² × ${num(A * 1e4, 0)} cm²`) +
+      tile(T("Panelin en yüksek gücü", "Panel's maximum power"), W(pm.P), true, T(`verim ${pct(pm.P / Pin * 100, 1)}`, `efficiency ${pct(pm.P / Pin * 100, 1)}`)) +
+      tile(T("Tam güneşte (1000 W/m²)", "In full sun (1000 W/m²)"), `≈ ${W(stc)}`, false, T("ölçümden hesaplandı", "worked out from the measurement")))}
+    ${grp("💧", T("Elektrolizör (panele bağlı)", "Electrolyzer (on the panel)"),
+      tile(T("Elektrolizöre giden güç", "Power into the electrolyzer"), W(Pel), false, `${num(Ie, 2)} A × ${num(Ue, 2)} V`) +
+      tile(T("Üretilen hidrojen", "Hydrogen produced"), `${num(ml, 1)} mL/${T("dk", "min")}`, true, T(`20 dk'da ≈ ${Math.round(ml * 20)} mL`, `≈ ${Math.round(ml * 20)} mL in 20 min`)) +
+      tile(T("Enerji verimi", "Energy efficiency"), pct(1.4813 / Ue * 100, 0), false, `${num(1.48, 2)} V / ${num(Ue, 2)} V`))}
+    ${grp("⚡", T("Yakıt hücresi", "Fuel cell"),
+      tile(T("Boşta gerilim", "Open-circuit voltage"), `${num(FCLAB.OCV, 2)} V`, false, T("tek hücre", "one cell")) +
+      tile(T("En yüksek güç (tek hücre)", "Maximum power (one cell)"), W(fx.P), true, `${Math.round(fx.I * 1000)} mA · ${num(fx.U, 2)} V`) +
+      tile(T("İki hücre seri", "Two cells in series"), `≈ ${W(2 * fx.P)}`, false, T("veri sayfası: 1,70 W", "data sheet: 1.70 W")))}
+    ${grp("🔗", T("Bütün zincir", "Whole chain"),
+      tile(T("Işıktan geri dönen elektrik", "Electricity back from the light"), `≈ ${pct(chain * 100, 1)}`, true, T("ışık → H₂ → elektrik", "light → H₂ → electricity")) +
+      tile(T("Güç kaynağıyla (0,5–2 A)", "With the power supply (0.5–2 A)"), `${lo}–${hi} mL`, false, T(`20 dk'da H₂ · Faraday %${Math.round(Math.min(...eF) * 100)}–${Math.round(Math.max(...eF) * 100)}`, `H₂ in 20 min · Faraday ${Math.round(Math.min(...eF) * 100)}–${Math.round(Math.max(...eF) * 100)}%`)))}
+    </div>
+    <p class="en-quote">💬 ${T(`Panel ışıkta yaklaşık ${W(pm.P)} üretiyor. Bunun ${W(Pel)}'ı ile dakikada ${num(ml, 1)} mL hidrojen elde ediyoruz. Yakıt hücresi bu hidrojenden birkaç on miliwatt geri alıyor: küçük bir pervaneyi döndürecek kadar.`,
+      `The panel makes about ${W(pm.P)} under the light. With ${W(Pel)} of it we get ${num(ml, 1)} mL of hydrogen per minute. The fuel cell gets a few tens of milliwatts back from that hydrogen: enough to spin a small propeller.`)}</p>
+    <p class="hint">${T("Elektrolizörün 0,5 A üstündeki gerilimleri ölçüm değil, model tahminidir; H₂ hacimleri ölçümdür. Yakıt hücresi veri sayfasının çok altında; ayrıntı ⚡ Verim › Yakıt hücresi'nde.",
+      "The electrolyzer voltages above 0.5 A are a model estimate, not a measurement; the H₂ volumes are measured. The fuel cell is far below its data sheet; details in ⚡ Efficiency › Fuel cell.")}</p>
+  </section>`;
+}
 function renderCalc() {
+  renderEnSum();
   const T = (tr, en) => (lang === "en" ? en : tr), P = S.pv === "r" ? PVR : PV;
   const inp = (id, v, step, min = 0) => `<input type="number" id="${id}" value="${v}" step="${step}" min="${min}" inputmode="decimal">`;
   // bölümler ⚡ Verim sekmesinin alt sekmelerine dağıtılır (Panel ve sıcaklık · Faraday · Yakıt hücresi · Genel bakış)
